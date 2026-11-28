@@ -427,27 +427,19 @@
       .project-tabs-wrap[data-can-scroll-left="true"]::before{left:0;background:linear-gradient(to right,var(--surface) 30%,transparent)}
       .project-tabs-wrap[data-can-scroll-right="true"]::after{right:0;background:linear-gradient(to left,var(--surface) 30%,transparent)}
     }
-    .home-state { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 20px; align-items: stretch; }
-    .home-start-card, .home-sample { display: flex; flex-direction: column; justify-content: space-between; padding: 26px; border-radius: 14px; }
-    .home-start-card { box-shadow: none; }
-    .home-start-copy { padding: 0; }
-    .home-start-copy h2, .home-sample h2 { margin: 0; font-size: 23px; line-height: 1.4; letter-spacing: -.025em; }
-    .home-start-copy p, .home-sample p { margin: 7px 0 16px; font-size: 14px; line-height: 1.6; }
-    .home-start-card .drop-zone { margin: 0; min-height: 156px; border-color: #95b2a8; background: #f3f8f5; }
+    .home-state { grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: stretch; }
+    .home-start-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: center; padding: 24px; border-radius: 14px; box-shadow: none; }
+    .home-start-copy { padding: 0; align-self: end; }
+    .home-start-copy h2 { margin: 0; font-size: 23px; line-height: 1.4; letter-spacing: -.025em; }
+    .home-start-copy p { margin: 7px 0 0; font-size: 14px; line-height: 1.6; }
+    .home-start-card .drop-zone { grid-column: 2; grid-row: 1 / 3; margin: 0; min-height: 128px; border-color: #95b2a8; background: #f3f8f5; }
     .home-start-card .drop-zone:is(:hover, .dragover) { border-color: var(--accent); background: var(--accent-soft); }
     .home-start-card .drop-zone:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
     .home-start-card .drop-zone-icon { width: 28px; height: 28px; margin-bottom: 8px; background: transparent; }
     .home-start-card .drop-body { margin: 8px 0 0; font-size: 12px; }
-    .home-sample { align-items: flex-start; color: white; background: #174a3d; }
-    .home-sample p { color: #d2e8df; }
-    .sample-revisions { display: flex; align-items: center; gap: 24px; margin: 0 0 16px; }
-    .sample-revisions div { display: grid; gap: 2px; }
-    .sample-revisions span { font-size: 12px; color: #d2e8df; }
-    .sample-revisions strong { font-size: 36px; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; }
-    .sample-revisions svg { width: 22px; height: 22px; color: #a0c9b9; }
-    .home-sample .button { color: #174a3d; border-color: transparent; background: #fff; }
-    .home-sample .button:hover { background: #e4f3ec; }
-    .home-sample .button:focus-visible { outline-color: white; }
+    .sample-link { align-self: start; justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .sample-link:hover { color: var(--accent); }
+    .sample-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .home-state .local-projects { grid-column: 1 / -1; margin: 8px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
     .local-projects-head { padding: 0 0 12px; background: transparent; align-items: center; }
     .local-projects-head h3 { font-size: 18px; }
@@ -498,12 +490,10 @@
     .visual-mode-tabs .visual-mode-button[aria-pressed="true"] { background: var(--accent); }
     @media (max-width: 760px) {
       .home-state { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-      .home-start-card, .home-sample { padding: 16px; }
-      .home-start-copy h2, .home-sample h2 { font-size: 20px; }
-      .home-start-card .drop-zone { min-height: 112px; padding: 12px; }
+      .home-start-card { grid-template-columns: minmax(0,1fr); padding: 16px 16px 6px; }
+      .home-start-copy h2 { font-size: 20px; }
+      .home-start-card .drop-zone { grid-column: auto; grid-row: auto; margin-top: 14px; min-height: 112px; padding: 12px; }
       .home-start-card .drop-zone-icon { display: none; }
-      .sample-revisions { gap: 16px; }
-      .sample-revisions strong { font-size: 28px; }
       .local-projects-head { flex-wrap: wrap; }
       .local-project-actions .button { min-height: 44px; }
       .compare-panel .visual-layout { gap: 10px; }
@@ -556,15 +546,7 @@
             <span class="button primary" data-i18n="choosePptx">ファイルを選択</span><p class="drop-body" data-i18n="dropHint">または .pptx をここにドロップ</p>
           </div>
         </label>
-      </section>
-      <section class="home-sample" aria-labelledby="homeSampleTitle">
-        <div><h2 id="homeSampleTitle" data-i18n="sampleTitle">売上資料のサンプル比較</h2><p data-i18n="sampleInvitation">2つの版で、売上予測がどう変わったかを確認できます。</p></div>
-        <div class="sample-revisions" aria-hidden="true">
-          <div><span data-i18n="beforeLabel">変更前</span><strong>145</strong></div>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-          <div><span data-i18n="afterLabel">変更後</span><strong>165</strong></div>
-        </div>
-        <button class="button" type="button" id="openSampleButton" data-i18n="openSample">サンプルで比較を試す</button>
+        <button class="sample-link" type="button" id="openSampleButton" data-i18n="openSample">サンプルを開く</button>
       </section>
       <section class="local-projects" id="localProjectsSection">
         <div class="local-projects-head"><div><h3 data-i18n="localProjectsTitle">保存済みプロジェクト</h3><p data-i18n="localProjectsBody">このブラウザに保存した履歴の続きを開けます。</p></div><button class="button" id="importProjectButton" type="button" data-i18n="backupImportLabel">バックアップを読み込む（.pptxvc）</button></div>
@@ -795,16 +777,16 @@ Object.assign(translations.en,{projectBackupSizeError:'This .pptxvc is {mib} MiB
 let language=readStorage(`${APP_CONFIG.slug}:language`)||detectLanguage();
 Object.assign(translations.ja,{
   startFromPptx:'PowerPointから始める',firstVersionHint:'最初のPPTXを開いて、バージョン1として保存します。',
-  sampleInvitation:'2つの版で、売上予測がどう変わったかを確認できます。',dropHint:'または .pptx をここにドロップ',
+  dropHint:'または .pptx をここにドロップ',
   reviewFiltersLabel:'絞り込み',changedFilterShort:'変更のみ',backupImportLabel:'バックアップを読み込む（.pptxvc）',
-  openSample:'サンプルで比較を試す',sampleTitle:'売上資料のサンプル比較',sampleHome:'ホームに戻る',
+  openSample:'サンプルを開く',sampleTitle:'売上資料のサンプル比較',sampleHome:'ホームに戻る',
   sampleVersion:'サンプル v{version}',sampleFailed:'サンプルを開けませんでした。もう一度お試しください。'
 });
 Object.assign(translations.en,{
   startFromPptx:'Start with a PowerPoint file',firstVersionHint:'Open your first presentation to save it as version 1.',
-  sampleInvitation:'Compare two versions of a revenue forecast.',dropHint:'Or drop a .pptx file here',
+  dropHint:'Or drop a .pptx file here',
   reviewFiltersLabel:'Filters',changedFilterShort:'Changed only',backupImportLabel:'Import backup (.pptxvc)',
-  openSample:'Try a sample comparison',sampleTitle:'Sample revenue comparison',sampleHome:'Back to home',
+  openSample:'Open sample',sampleTitle:'Sample revenue comparison',sampleHome:'Back to home',
   sampleVersion:'Sample v{version}',sampleFailed:'Could not open the sample. Please try again.'
 });
 const state={file:null,parsedHead:null,model:null,zip:null,busy:false,phase:'empty',roundtripState:'pending',activeTab:'history',selectedSlide:0,debugMode:'semantic',project:null,history:[],historySearch:'',branches:[],currentBranch:'main',currentBranchRef:'refs/heads/main',branchDialogMode:'create',branchTargetRef:'',pendingDeleteBranchRef:'',pendingDeleteProjectId:'',localProjects:[],repoStats:null,repoReady:false,repoError:null,diffCommitId:'',diffResult:null,compareSession:null,diffLoading:false,comparisonRequest:null,comparisonContext:0,checkoutCommitId:'',detailCommitId:'',versionDialogSession:null,versionDialogContext:0,versionLabelSaves:new Set(),pendingRevertId:'',compareFromId:'',compareToId:'',mergeSourceRef:'',mergeAnalysis:null,mergeLoading:false,mergeAnalysisEpoch:0,mergeResolverKey:'',mergeResolverStage:'semantic',mergeResolverIndex:0,mergeResolutions:{},mergeMaterialResolutions:{},rendererModule:null,rendererModulePromise:null,rendererModuleUrl:'',rendererPresentationCache:new Map(),rendererHandles:new Set(),rendererPairHandles:new Map(),visualRenderEpoch:0,compareFromBranchRef:'',compareToBranchRef:'',compareFilter:'all',compareChangedOnly:false,compareControlEpoch:0,visualSelectedPair:0,visualMode:'side',visualMarkers:true,visualOverlayTop:'to',visualSplit:50,visualBlinkTimer:0,visualBlinkSide:'to',visualBlinkPaused:false,visualFocusedMarkerId:'',visualUiEpoch:0,previewSlideIndex:0,previewRenderEpoch:0,previewHandle:null};
