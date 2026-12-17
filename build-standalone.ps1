@@ -215,6 +215,8 @@ if ($lockedDependencies.Count -ne $dependencies.Count) {
 
 $ids = @{}
 $assetBundle = [ordered]@{ schemaVersion = 2; dependencies = [ordered]@{} }
+# Use the same licenses as the actual build, including offline file:// copies.
+$assetBundle.notices = [ordered]@{ app = [IO.File]::ReadAllText((Join-Path $Root "LICENSE")) }
 $manifestDependencies = @()
 
 foreach ($dependency in $dependencies) {
@@ -236,6 +238,12 @@ foreach ($dependency in $dependencies) {
   $package = Get-NpmPackage ([string]$dependency.package) ([string]$dependency.version)
   if ($package.ArchiveSha256 -ne [string]$lockedDependency.tarballSha256) {
     throw "Locked tarball SHA-256 mismatch for '$id'. Expected $([string]$lockedDependency.tarballSha256), got $($package.ArchiveSha256). Refusing to build."
+  }
+  if ($id -eq "pptx-renderer") {
+    $notices = foreach ($file in @("THIRD_PARTY_NOTICES.md", "LICENSE", "licenses/mtx-decompressor-MPL-2.0.txt", "licenses/ECMA-text-copyright-notice.txt")) {
+      [IO.File]::ReadAllText((Get-RelativeAssetPath $package.Root $file))
+    }
+    $assetBundle.notices.renderer = $notices -join "`n`n"
   }
   $dependencyAssets = [ordered]@{}
   $manifestAssets = @()

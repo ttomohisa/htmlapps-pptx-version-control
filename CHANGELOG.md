@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Separate the initial PPTX picker from saved projects and backup import. Show drag hints on desktop and keep file selection within reach on phones.
+- Move version information out of the header. Show the version, UTC build time and offline license texts at the end of Help, and add a desktop source link.
+- Show a storage warning and keep the form available for retry when the browser rejects a version save instead of displaying “null”.
+- Keep the full app name visible at 320px, reset Help when reopened and correct singular English version counts.
+
 ## 1.2.0 - 2026-11-23
 
 - Add a search for saved version names, original notes and filenames within the active branch; avoid rebuilding comparison pickers for each keystroke.

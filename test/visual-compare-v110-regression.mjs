@@ -35,6 +35,7 @@ for (const needle of [
 }
 if (/data-i18n="filter(?:Text|Number|Object|Image|Layout|Formatting|Notes)"/.test(source)) throw new Error('undefined filter translation key remains');
 if (source.includes("{text:'filterText'")) throw new Error('undefined visual marker translation map remains');
-if (!built.includes(`id="versionBadge">v${config.version}</span>`)) throw new Error('built version badge does not match app.config.json');
+const builtConfig = JSON.parse(built.match(/^const APP_CONFIG=(.+);$/m)[1]);
+if (builtConfig.version !== config.version || !built.includes("$('#buildVersion').textContent=APP_CONFIG.version")) throw new Error('Help version does not match app.config.json');
 if (built.includes('__APP_CONFIG_JSON__') || built.includes('__BUILD_MANIFEST_JSON__') || built.includes('__EMBEDDED_ASSET_BUNDLE_JSON__') || built.includes('__APP_ICON_DATA_URI__')) throw new Error('build placeholders remain');
 console.log('ok: v1.1.0 Visual Compare controls, modes, marker linkage, mobile CSS, translations, and CSP');

@@ -53,7 +53,7 @@ function setup(html, initial, storage = new Map()) {
   const translationEnd = html.indexOf(isDiff ? '\n      // Template repository contract' : '\nconst $=', translationStart);
   assert.ok(translationStart >= 0 && translationEnd > translationStart);
   const languageStart = html.indexOf("$('#languageButton').addEventListener('click'");
-  const languageEnd = html.indexOf("$('#versionBadge').textContent=", languageStart);
+  const languageEnd = html.indexOf("$('#footerVersion').textContent=", languageStart);
   assert.ok(languageStart >= 0 && languageEnd > languageStart);
   vm.runInContext(html.slice(translationStart, translationEnd) + '\n' +
     (isDiff ? functionCode('detectLanguage') + '\nstate.language=detectLanguage();' : functionCode('readStorage') + '\n' + functionCode('detectLanguage') + '\nlet language=readStorage(`${APP_CONFIG.slug}:language`)||detectLanguage();') + '\n' +
@@ -87,7 +87,7 @@ for (const path of targets) {
   });
   test(`${path}: existing localized Help labels and open/close behavior remain intact`, () => {
     const h = setup(html, 'ja');
-    for (const label of ['使い方と注意事項',isDiff ? 'How to use & notes' : 'Usage and notes','使い方と注意事項']) {
+    for (const label of ['使い方と注意事項','How to use & notes','使い方と注意事項']) {
       assert.equal(h.$('#helpButton').attributes['aria-label'], label);
       assert.equal(h.$('#helpButton').title, label);
       assert.equal(h.nodes.find(n => n.tag === 'h2' && n.dataset.i18n === 'helpTitle').textContent, label);

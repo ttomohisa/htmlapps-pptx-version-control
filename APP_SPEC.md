@@ -41,10 +41,11 @@
 - Tests must cover real DrawingML fragments in Chromium, structural merge guards, and the previously supported desktop/mobile and standalone build flows.
 
 
-## Phone footer and Help metadata
+## Home screen, footer and Help metadata
 
-- Hide only the informational footer at the existing 760px phone breakpoint. Preserve functional navigation and controls.
-- Show existing build metadata quietly at the very end of How to use & Notes on both desktop and phone. No new phone metadata hiding.
+- Keep the app name, language switch and Help visible in the header, without a version badge. Show a single introductory sentence on the home screen, with separate actions for starting with a PPTX and opening a .pptxvc backup.
+- On desktop, show the local-processing badge, drag-and-drop hints and an informational footer (version, MIT License and GitHub). At up to 760px, hide those items but keep the file controls and working navigation.
+- End Help with a collapsed About this app section on all screen sizes. Display the configured version, MIT License and the actual build time (manifest generatedAtUtc in UTC); make app and renderer notices available offline. On reopening Help start at the top with the disclosures closed.
 - Use `Fully local processing` for the existing `完全ローカル処理` badge. Keep distinct privacy statements, app versions, dependencies and application behavior unchanged.
 
 ## v1.1.5 — Modal scroll lock and merge lineage
@@ -629,6 +630,6 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 
 - Japanese UI shows `EN`; English UI shows `JA`. Both switch without a reload and retain the language preference.
 - The language button title and accessible name describe the target language in the current UI language: `英語に切り替え` / `Switch to Japanese`.
-- Keep the existing localized Help button title, accessible name, icon and dialog heading.
+- Match the localized question-mark button title and accessible name to the dialog heading: `使い方と注意事項` / `How to use & notes`.
 - Keep Japanese privacy copy `完全ローカル処理` and the existing accurate English equivalent.
-- Header styles, responsive layout, and application workflows remain unchanged.
+- Keep the full title readable at 320px. Changing language must not change the active project or its contents.
