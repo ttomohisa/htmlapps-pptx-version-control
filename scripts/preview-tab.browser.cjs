@@ -74,7 +74,7 @@ async function main() {
         // Saving a version exposes all peer tabs and switching away releases the view.
         await page.locator('#projectNameInput').fill('Preview regression test');
         await page.locator('#commitMessageInput').fill('Initial');
-        await page.locator(width <= 760 ? '#mobileSaveVersionButton' : '#saveVersionButton').click();
+        await page.locator('#saveVersionButton').click();
         await page.locator('#historyTab').waitFor({ state: 'visible', timeout: 30000 });
         await page.locator('#historyTab').click();
         assert.equal(await page.locator('#previewPanel').isVisible(), false);

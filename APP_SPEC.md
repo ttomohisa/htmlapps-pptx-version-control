@@ -1,5 +1,14 @@
 # PPTX Version Control — App Specification
 
+## v1.2.1 — Review without losing your place
+
+- A successful save may prepare the parent comparison in the background. Only switch to Compare when no tab was expressly selected since the current PPTX was loaded. An explicit comparison takes precedence. Loading another source invalidates stale work, including its navigation and visual rendering.
+- On phones, keep a single version Save button. Pin it only while its in-form slot is offscreen and the action is available; leave it in the tab order without duplicating it. Do not pin while editing text, using a modal, pinch-zooming or while the visual viewport is reduced by a soft keyboard. Retain an offscreen replacement shortcut for a saved project when its inline picker is out of view.
+- Category selection filters the slide list, change detail cards, speaker-note detail and markers. Whole-comparison summary counts remain global.
+- Compare can save visible semantic changes as a read-only, standalone HTML file, using the active category and changed-only filtering. Include only changed rows. In All, also include slide added/removed/moved status. Export slide numbers and selected change details; exclude titles, project/version metadata, the PPTX itself, media, rendered slides and hidden categories. For text and notes, export changed snippets only, and summarize oversized/coarse changes rather than copying the whole block.
+- Exclude speaker-note changes by default every time the export dialog opens. Include only note changes that match the filter when explicitly selected. Do not write an empty, stale or cancelled report. Allow a safe editable filename ending in .html. Render imported text as text, with no executable script, external resource or link in the report HTML.
+- Verify rapid tab/comparison changes, smallest phone layouts and keyboard focus, and downloads opened offline with note and category exclusion in Japanese and English.
+
 ## v1.2.0 — Preview, review navigation, and history search
 
 - Search active-branch history by saved version name, original note, PPTX filename, version number, date or ID. Filtering never modifies stored commits or HEAD; opening a new project, returning home or switching branches clears the query.
@@ -41,10 +50,11 @@
 - Tests must cover real DrawingML fragments in Chromium, structural merge guards, and the previously supported desktop/mobile and standalone build flows.
 
 
-## Phone footer and Help metadata
+## Home screen, footer and Help metadata
 
-- Hide only the informational footer at the existing 760px phone breakpoint. Preserve functional navigation and controls.
-- Show existing build metadata quietly at the very end of How to use & Notes on both desktop and phone. No new phone metadata hiding.
+- Keep the app name, language switch and Help visible in the header, without a version badge. Show a single introductory sentence on the home screen, with separate actions for starting with a PPTX and opening a .pptxvc backup.
+- On desktop, show the local-processing badge, drag-and-drop hints and an informational footer (version, MIT License and GitHub). At up to 760px, hide those items but keep the file controls and working navigation.
+- End Help with a collapsed About this app section on all screen sizes. Display the configured version, MIT License and the actual build time (manifest generatedAtUtc in UTC); make app and renderer notices available offline. On reopening Help start at the top with the disclosures closed.
 - Use `Fully local processing` for the existing `完全ローカル処理` badge. Keep distinct privacy statements, app versions, dependencies and application behavior unchanged.
 
 ## v1.1.5 — Modal scroll lock and merge lineage
@@ -62,7 +72,7 @@
 - Canonical background and matching artwork green: `#16624f`; background x/y radii exactly 25% of their respective dimensions.
 - Preserve artwork, padding, app behavior, and synchronized header/favicon/download/loader representations.
 
-Version: 1.1.7
+Version: 1.2.1
 
 ## Goal
 
@@ -247,7 +257,7 @@ Slide matching prefers stable IDs, then exact semantic hashes, then semantic sim
 
 A layout tolerance of approximately 1 pt is applied so tiny coordinate noise is not reported as a meaningful layout change. Relationship IDs, volatile attributes, and other canonicalization noise never enter the Semantic Diff snapshot.
 
-History rows provide a **View changes** action. After saving a non-initial version, the app opens the diff against its parent automatically.
+History rows provide a **View changes** action. After saving a non-initial version, the app prepares the diff against its parent. It opens Compare automatically only if the user has not selected a tab since loading the working PPTX.
 
 ## History / Checkout / Restore
 
@@ -629,6 +639,6 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 
 - Japanese UI shows `EN`; English UI shows `JA`. Both switch without a reload and retain the language preference.
 - The language button title and accessible name describe the target language in the current UI language: `英語に切り替え` / `Switch to Japanese`.
-- Keep the existing localized Help button title, accessible name, icon and dialog heading.
+- Match the localized question-mark button title and accessible name to the dialog heading: `使い方と注意事項` / `How to use & notes`.
 - Keep Japanese privacy copy `完全ローカル処理` and the existing accurate English equivalent.
-- Header styles, responsive layout, and application workflows remain unchanged.
+- Keep the full title readable at 320px. Changing language must not change the active project or its contents.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1 - 2026-12-17
+
+- Keep the selected workspace tab when a background comparison finishes after a save. An explicit comparison takes precedence.
+- On phones, pin the same Save button only when it is outside the view, without duplicating it or covering text input.
+- Save filtered slide changes as a standalone HTML report. Speaker-note changes are opt-in for each export; source decks and thumbnails are not included.
+- Make the active comparison filter apply to markers and the current slide’s change details as well as to the slide list.
+- Use lighter separators in the comparison toolbar and keep the green selection states.
+- Separate the initial PPTX picker from saved projects and backup import. Show drag hints on desktop and keep file selection within reach on phones.
+- Move version information out of the header. Show the version, UTC build time and offline license texts at the end of Help, and add a desktop source link.
+- Show a storage warning and keep the form available for retry when the browser rejects a version save instead of displaying “null”.
+- Keep the full app name visible at 320px, reset Help when reopened and correct singular English version counts.
+
 ## 1.2.0 - 2026-11-23
 
 - Add a search for saved version names, original notes and filenames within the active branch; avoid rebuilding comparison pickers for each keystroke.
