@@ -72,7 +72,7 @@ test(`${target}: Help omits product-site name while retaining privacy informatio
 });
 
 test(`${target}: all seven native dialogs retain their existing controls`, () => {
-  const expected = { versionDialog:['closeVersionDialogButton','saveVersionLabelButton'], revertDialog:['cancelRevertButton','confirmRevertButton'], conflictResolverDialog:['closeConflictResolverButton','resolverContinueButton'], branchDialog:['cancelBranchButton','confirmBranchButton'], deleteBranchDialog:['cancelDeleteBranchButton','confirmDeleteBranchButton'], deleteProjectDialog:['cancelDeleteProjectButton','confirmDeleteProjectButton'], helpDialog:['closeHelpButton'] };
+  const expected = { reportDialog:['reportCloseButton','reportDownloadButton'], versionDialog:['closeVersionDialogButton','saveVersionLabelButton'], revertDialog:['cancelRevertButton','confirmRevertButton'], conflictResolverDialog:['closeConflictResolverButton','resolverContinueButton'], branchDialog:['cancelBranchButton','confirmBranchButton'], deleteBranchDialog:['cancelDeleteBranchButton','confirmDeleteBranchButton'], deleteProjectDialog:['cancelDeleteProjectButton','confirmDeleteProjectButton'], helpDialog:['closeHelpButton'] };
   for (const [id, controls] of Object.entries(expected)) {
     const dialog = html.match(new RegExp(`<dialog id="${id}"[^>]*>[\\s\\S]*?<\\/dialog>`));
     assert.ok(dialog, id);
@@ -105,13 +105,13 @@ test(`${target}: file and analysis details separate content without nested borde
     'downloadButton', 'semanticSlideList', 'partList']) assert.ok(html.includes(`id="${id}"`), id);
 });
 
-test(`${target}: comparison keeps a bordered slide stage but not stacked result cards`, () => {
+test(`${target}: comparison separates the slide stage by tone, not stacked borders`, () => {
   assert.match(css, /\.compare-panel \.compare-picker-card\{[^}]*border:0/);
   assert.match(css, /\.compare-panel \.compare-side-card\{[^}]*border:0/);
   assert.match(css, /\.compare-panel \.diff-stat\{[^}]*border:0/);
   assert.match(css, /\.compare-panel \.diff-toolbar\{[^}]*border:0/);
   assert.match(css, /\.compare-panel \.visual-compare\{border:0/);
-  assert.match(css, /\.compare-panel \.visual-stage-shell\{[^}]*border:1px solid var\(--line\)/);
+  assert.match(css, /\.compare-panel \.visual-stage-shell\{[^}]*border:0[^}]*border-radius:8px[^}]*background:#eef0ec/);
   assert.match(css, /\.compare-panel \.visual-change-card\{[^}]*border:0/);
   assert.match(css, /\.compare-panel \.compare-side-card:last-child\{padding:14px 0 0;border:0;border-top:1px solid var\(--line\)/);
   for (const id of ['compareFromSelect', 'compareToSelect', 'compareVersionsButton',

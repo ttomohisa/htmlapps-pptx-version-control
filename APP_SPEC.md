@@ -1,5 +1,14 @@
 # PPTX Version Control — App Specification
 
+## v1.2.1 — Review without losing your place
+
+- A successful save may prepare the parent comparison in the background. Only switch to Compare when no tab was expressly selected since the current PPTX was loaded. An explicit comparison takes precedence. Loading another source invalidates stale work, including its navigation and visual rendering.
+- On phones, keep a single version Save button. Pin it only while its in-form slot is offscreen and the action is available; leave it in the tab order without duplicating it. Do not pin while editing text, using a modal, pinch-zooming or while the visual viewport is reduced by a soft keyboard. Retain an offscreen replacement shortcut for a saved project when its inline picker is out of view.
+- Category selection filters the slide list, change detail cards, speaker-note detail and markers. Whole-comparison summary counts remain global.
+- Compare can save visible semantic changes as a read-only, standalone HTML file, using the active category and changed-only filtering. Include only changed rows. In All, also include slide added/removed/moved status. Export slide numbers and selected change details; exclude titles, project/version metadata, the PPTX itself, media, rendered slides and hidden categories. For text and notes, export changed snippets only, and summarize oversized/coarse changes rather than copying the whole block.
+- Exclude speaker-note changes by default every time the export dialog opens. Include only note changes that match the filter when explicitly selected. Do not write an empty, stale or cancelled report. Allow a safe editable filename ending in .html. Render imported text as text, with no executable script, external resource or link in the report HTML.
+- Verify rapid tab/comparison changes, smallest phone layouts and keyboard focus, and downloads opened offline with note and category exclusion in Japanese and English.
+
 ## v1.2.0 — Preview, review navigation, and history search
 
 - Search active-branch history by saved version name, original note, PPTX filename, version number, date or ID. Filtering never modifies stored commits or HEAD; opening a new project, returning home or switching branches clears the query.
@@ -63,7 +72,7 @@
 - Canonical background and matching artwork green: `#16624f`; background x/y radii exactly 25% of their respective dimensions.
 - Preserve artwork, padding, app behavior, and synchronized header/favicon/download/loader representations.
 
-Version: 1.1.7
+Version: 1.2.1
 
 ## Goal
 
@@ -248,7 +257,7 @@ Slide matching prefers stable IDs, then exact semantic hashes, then semantic sim
 
 A layout tolerance of approximately 1 pt is applied so tiny coordinate noise is not reported as a meaningful layout change. Relationship IDs, volatile attributes, and other canonicalization noise never enter the Semantic Diff snapshot.
 
-History rows provide a **View changes** action. After saving a non-initial version, the app opens the diff against its parent automatically.
+History rows provide a **View changes** action. After saving a non-initial version, the app prepares the diff against its parent. It opens Compare automatically only if the user has not selected a tab since loading the working PPTX.
 
 ## History / Checkout / Restore
 

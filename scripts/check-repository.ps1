@@ -266,6 +266,7 @@ foreach ($test in @(
   "header-language-regression.mjs",
   "version-dialog-regression.mjs",
   "comparison-ownership-regression.mjs",
+  "filtered-report-regression.mjs",
   "comparison-ui-regression.mjs",
   "workspace-review-regression.mjs",
   "documentation-regression.mjs",

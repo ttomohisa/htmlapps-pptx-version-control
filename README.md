@@ -89,7 +89,15 @@ Use category filters or **Changed slides only** to narrow the result list. Visua
 
 After dropping an edited PPTX, **Visual Compare** can also compare the current branch HEAD with that unsaved file before you save a new version. This review is read-only and does not create a commit.
 
+### Save changes as HTML
+
+Choose a comparison filter, then select **Save changes as HTML**. With Numbers selected, for example, the file contains the before-and-after numbers on changed slides. All also includes slide additions, removals and moves. Unchanged slides, original PPTX files and slide images are left out. If a long text change cannot be isolated safely, the report shows a summary instead of the original text.
+
+Speaker-note changes are off by default. Turn on **Include speaker-note changes** only when needed. You can edit the filename and open the HTML offline in a browser. Check the file before sharing it.
+
 ### History and restore
+
+Saving a new version prepares a comparison with its parent without replacing a tab you chose. On phones, the Save button moves to the bottom only when its usual place in the form is outside the view.
 
 History search filters versions within the currently selected branch without changing saved versions or HEAD.
 

@@ -23,7 +23,7 @@ for (const needle of [
   "function focusVisualMarker(id)",
   "to.style.clipPath=`inset(0 ${100-state.visualSplit}% 0 0)`",
   "matchMedia('(prefers-reduced-motion: reduce)').matches",
-  "if(marker.category==='notes')continue",
+  "if(marker.category==='notes'||(state.compareFilter!=='all'&&marker.category!==state.compareFilter))continue",
   "state.visualBlinkTimer=setInterval",
   "visualBlinkPaused",
   "@media(max-width:760px){.repo-form{grid-template-columns:1fr}",

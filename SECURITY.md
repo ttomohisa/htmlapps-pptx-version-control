@@ -35,6 +35,8 @@ PPTX and `.pptxvc` files are handled in the browser. PPTX parsing limits ZIP ent
 
 History is saved in browser IndexedDB, not remotely backed up. Clearing site data or a browser storage eviction can erase it. Users should export important projects as `.pptxvc` files.
 
+The optional comparison report is a user-initiated HTML download. It is a static document without scripts, linked resources or active links. Report text is escaped and only filtered changes are included. The original PPTX files, media, full slide models and history metadata are not carried over. Speaker-note changes are excluded unless explicitly enabled for that download. The report may still contain confidential changes; review it before sharing.
+
 ## Input files
 
 This application parses untrusted local PPTX and `.pptxvc` files. Maintainers must:

@@ -57,7 +57,7 @@ if (width <= cfg.bp) {
   assert.ok(Math.abs(head.y+head.height/2-title.y-title.height/2)<2, label + ': centered header');
 }
 if (width === 320) await bounds(page.locator('#importProjectButton'), width, height, label + ': backup import visible on first screen');
-if(width===320){await page.locator('#pptxInput').setInputFiles(path.resolve('examples/sample-presentation.pptx'));await page.locator('#projectState').waitFor();assert.equal(await page.locator('#mobileActions').isVisible(),true);await bounds(page.locator('#mobileActions'),width,height,label);assert.equal(await page.locator('#mobileReplaceButton').isEnabled(),true);await page.waitForFunction(()=>!document.querySelector('#mobileSaveVersionButton').disabled);assert.equal(await page.locator('#mobileSaveVersionButton').isEnabled(),true);}
+if(width===320){await page.locator('#pptxInput').setInputFiles(path.resolve('examples/sample-presentation.pptx'));await page.locator('#projectState').waitFor();await page.waitForFunction(()=>!document.querySelector('#saveVersionButton').disabled);assert.equal(await page.locator('#mobileActions').isVisible(),false,label+': no redundant replacement bar alongside Save');assert.equal(await page.locator('#saveVersionButton').isEnabled(),true);}
 
 
 if(cfg.nav){assert.equal(await page.locator(cfg.nav).isVisible(),width<=cfg.bp,label+': functional navigation');if(width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);}
@@ -76,10 +76,11 @@ await auditHeader(page, label);
           }
           await page.locator('#projectNameInput').fill('Layout regression');
           await page.locator('#commitMessageInput').fill('First version');
+          await page.locator('#commitMessageInput').blur();
           if (width === 320) {
             const meta = await page.locator('#projectContextMeta').innerText();
             assert.ok(!meta.includes('sample-presentation.pptx'), label + ': no duplicate filename');
-            assert.equal(await page.locator('#mobileReplaceButton').innerText(), language === 'ja' ? '別のPPTXを選択' : 'Choose another PPTX');
+            assert.equal(await page.locator('#mobileReplaceButton').isVisible(),false,'unsaved file uses the save action, not a duplicate replacement bar');
             // Reject the first write, as in a storage-restricted browser. The form must remain usable.
             await page.evaluate(() => {
               const put = IDBObjectStore.prototype.put;
@@ -89,14 +90,14 @@ await auditHeader(page, label);
                 throw new DOMException('Synthetic quota limit', 'QuotaExceededError');
               };
             });
-            await page.locator('#mobileSaveVersionButton').click();
-            await page.waitForFunction(()=>!document.querySelector('#mobileSaveVersionButton').disabled);
+            await page.locator('#saveVersionButton').click();
+            await page.waitForFunction(()=>!document.querySelector('#saveVersionButton').disabled);
             const message = await page.locator('#appToastMessage').textContent();
             assert.match(message, language === 'ja' ? /ブラウザの空き容量/ : /browser storage/i);
             assert.equal(await page.locator('#statusText').textContent(), message);
             assert.equal(await page.locator('#commitMessageInput').inputValue(), 'First version');
           }
-          await page.locator(width <= cfg.bp ? '#mobileSaveVersionButton' : '#saveVersionButton').click();
+          await page.locator('#saveVersionButton').click();
           await page.locator('#projectTools').waitFor({state:'visible',timeout:20000});
           await page.locator('#nextActionLoadButton').waitFor();
           if (language === 'en') {

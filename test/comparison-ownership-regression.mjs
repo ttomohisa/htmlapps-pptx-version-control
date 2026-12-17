@@ -210,3 +210,40 @@ test('same-owner comparison releases loading when an in-progress branch change m
   branchList.resolve([{name:'refs/heads/renamed',commitId:'c'}]);await changing;
   await c.showCompareDiff('b','c');assert.equal(c.state.compareSession.from.commitId,'b');
 });
+
+test('programmatic comparison installs the result without changing a tab chosen during the request',async()=>{
+  const {c,events}=setup(),gate=deferred(),build=c.buildComparisonSession;
+  const originalChoice=c.state.tabChoiceEpoch;
+  c.buildComparisonSession=async(...args)=>{await gate.promise;return build(...args);};
+  const saving=c.showCommitDiff('c',{automatic:true,activate:()=>c.state.tabChoiceEpoch===originalChoice});
+  await tick();c.state.tabChoiceEpoch+=2;c.activateTab('history');
+  gate.resolve();await saving;
+  assert.equal(c.state.compareSession.to.commitId,'c');
+  assert.equal(c.state.activeTab,'history');
+  assert.ok(!events.includes('activate:diff'));
+  assert.equal(c.state.diffLoading,false);
+});
+test('an explicit request supersedes automatic work and old completion cannot seize controls',async()=>{
+  const {c,$,events,toasts}=setup(),older=deferred(),newer=deferred(),build=c.buildComparisonSession;
+  let started=0;
+  c.buildComparisonSession=async(...args)=>{await (++started===1?older.promise:newer.promise);return build(...args);};
+  const automatic=c.showCommitDiff('c',{automatic:true});
+  await tick();assert.equal(c.state.diffLoading,true);assert.equal($('#compareVersionsButton').disabled,false);
+  const manual=c.showCompareDiff('a','c');await tick();assert.equal(started,2);
+  assert.equal($('#compareVersionsButton').disabled,true);
+  older.reject(Error('Abandoned automatic comparison'));await automatic;
+  assert.deepEqual(toasts,[]);assert.equal(c.state.diffLoading,true);assert.equal(c.state.compareSession,null);
+  newer.resolve();await manual;
+  assert.equal(c.state.compareSession.from.commitId,'a');
+  assert.equal(c.state.compareSession.mode,'custom');
+  assert.equal(c.state.diffLoading,false);
+  assert.equal(events.filter(x=>x==='activate:diff').length,1);
+});
+test('replacing a working PPTX clears finished working comparisons and report sessions',async()=>{
+  const {c}=setup();await c.showWorkingVisualCompare();
+  assert.equal(c.state.compareSession.to.kind,'working');
+  c.state.reportSnapshot={session:c.state.compareSession};
+  await c.loadFile({name:'new-source.pptx'});
+  assert.equal(c.state.compareSession,null);
+  assert.equal(c.state.reportSnapshot,null);
+});
