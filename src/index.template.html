@@ -485,13 +485,64 @@
       .report-dialog .dialog-actions .button{width:100%}
       .report-dialog .dialog-close{min-height:44px;min-width:44px}
     }
-</style>
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+  </style>
 </head>
 <body>
 <header class="app-header">
   <div class="header-inner">
     <div class="brand"><div class="brand-mark" aria-hidden="true"><img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt=""></div><div class="brand-copy"><p class="brand-name"><span id="brandName">PPTX Version Control</span></p><p class="brand-meta" data-i18n="brandMeta">PowerPointの履歴管理・比較</p></div></div>
-    <div class="header-actions"><button class="language-button" id="languageButton" type="button" data-i18n-title="switchLanguage" data-i18n-aria-label="switchLanguage" title="英語に切り替え" aria-label="英語に切り替え">EN</button><button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div>
+    <div class="header-actions" data-bk-actions><button class="language-button" id="languageButton" type="button" data-i18n-title="switchLanguage" data-i18n-aria-label="switchLanguage" title="英語に切り替え" aria-label="英語に切り替え" data-bk-action="language">EN</button><button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div>
   </div>
 </header>
 <main class="main">
@@ -707,7 +758,7 @@
   <div class="dialog-body"><p data-i18n="revertBody">現在の履歴は消しません。選んだ版の内容を、新しいバージョンとして追加します。</p><div class="revert-summary" id="revertSummary"></div><div class="dialog-actions"><button class="button" id="cancelRevertButton" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" id="confirmRevertButton" type="button" data-i18n="createRevertVersion">戻した版を追加</button></div></div>
 </dialog>
 <dialog id="conflictResolverDialog" class="resolver-dialog"><div class="resolver-shell"><div class="dialog-head"><div><h2 data-i18n="resolverTitle">競合を解決</h2><p class="branch-dialog-note" id="resolverSubtitle"></p></div><button class="dialog-close" id="closeConflictResolverButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="resolver-progress" id="resolverProgress"><div class="resolver-progress-row"><span id="resolverProgressText"></span><strong id="resolverProgressCount"></strong></div><div class="resolver-progress-track"><div class="resolver-progress-bar" id="resolverProgressBar"></div></div></div><div class="resolver-body" id="resolverBody"><aside class="resolver-list" id="resolverList"></aside><main class="resolver-detail" id="resolverDetail"><div class="resolver-detail-head"><h3 id="resolverConflictTitle"></h3><p id="resolverConflictPath"></p></div><div class="resolver-values"><section class="resolver-value" data-side="base"><div class="resolver-value-head" data-i18n="resolverBase">BASE</div><div class="resolver-preview" id="resolverBasePreview" hidden></div><pre id="resolverBaseValue"></pre></section><section class="resolver-value" data-side="ours"><div class="resolver-value-head" data-i18n="resolverOurs">現在</div><div class="resolver-preview" id="resolverOursPreview" hidden></div><pre id="resolverOursValue"></pre></section><section class="resolver-value" data-side="theirs"><div class="resolver-value-head" data-i18n="resolverTheirs">取り込み元</div><div class="resolver-preview" id="resolverTheirsPreview" hidden></div><pre id="resolverTheirsValue"></pre></section></div><div class="resolver-choice-row"><button class="button" id="useOursButton" type="button" data-i18n="useOurs">現在を使う</button><button class="button" id="useTheirsButton" type="button" data-i18n="useTheirs">取り込み元を使う</button><button class="button" id="useManualButton" type="button" hidden data-i18n="editManually">手動で編集</button></div><div class="resolver-manual" id="resolverManual" hidden><label class="field-label"><span data-i18n="manualResult">マージ後の文章</span><textarea id="resolverManualText" maxlength="100000"></textarea></label><div class="button-row"><button class="button primary" id="applyManualButton" type="button" data-i18n="useManualResult">この内容を使う</button></div></div><p class="resolver-note" id="resolverNote" hidden></p></main><div class="resolver-ready" id="resolverReady" hidden><strong data-i18n="resolverReadyTitle">すべての競合を解決しました</strong><p id="resolverReadyBody"></p></div></div><div class="resolver-footer"><button class="button" id="resolverPrevButton" type="button" data-i18n="previousConflict">前の競合</button><button class="button" id="resolverNextButton" type="button" data-i18n="nextConflict">次の競合</button><button class="button primary resolver-primary" id="resolverContinueButton" type="button" disabled data-i18n="continueResolution">解決内容を確認</button></div></div></dialog><dialog id="branchDialog"><div class="dialog-head"><h2 id="branchDialogTitle" data-i18n="createBranch">ブランチを作成</h2><button class="dialog-close" id="closeBranchDialogButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><p class="branch-dialog-note" id="branchDialogNote" data-i18n="createBranchBody">起点にするバージョンを選び、新しい変更系列を作成します。</p><div class="branch-dialog-grid"><label class="field-label"><span data-i18n="branchName">ブランチ名</span><input class="text-input" id="branchNameInput" type="text" maxlength="80" autocomplete="off" data-i18n-placeholder="branchNamePlaceholder" placeholder="customer-a"></label><label class="field-label" id="branchBaseField"><span data-i18n="branchBase">起点</span><select class="select-input" id="branchBaseSelect"></select></label></div><div class="dialog-actions"><button class="button" id="cancelBranchButton" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" id="confirmBranchButton" type="button" data-i18n="createBranch">ブランチを作成</button></div></div></dialog><dialog id="deleteBranchDialog"><div class="dialog-head"><h2 data-i18n="deleteBranchTitle">ブランチを削除しますか？</h2><button class="dialog-close" id="closeDeleteBranchDialogButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><p data-i18n="deleteBranchBody">ブランチの参照を削除します。共有されている履歴は残り、未参照データは「ストレージを整理」で削除できます。</p><div class="branch-delete-summary" id="deleteBranchSummary"></div><div class="dialog-actions"><button class="button" id="cancelDeleteBranchButton" type="button" data-i18n="cancel">キャンセル</button><button class="button danger" id="confirmDeleteBranchButton" type="button" data-i18n="deleteBranch">ブランチを削除</button></div></div></dialog><dialog id="deleteProjectDialog"><div class="dialog-head"><h2 data-i18n="deleteProjectTitle">プロジェクトを削除しますか？</h2><button class="dialog-close" id="closeDeleteProjectDialogButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><p data-i18n="deleteProjectBody">このブラウザに保存した履歴・ブランチを削除します。元のPPTXファイル自体は削除しません。</p><div class="branch-delete-summary" id="deleteProjectSummary"></div><div class="project-delete-warning" data-i18n="deleteProjectWarning">この操作は取り消せません。必要なら先にプロジェクトを書き出してください。</div><div class="dialog-actions"><button class="button" id="cancelDeleteProjectButton" type="button" data-i18n="cancel">キャンセル</button><button class="button danger" id="confirmDeleteProjectButton" type="button" data-i18n="deleteProject">プロジェクトを削除</button></div></div></dialog><dialog id="discardWorkingDialog"><div class="dialog-head"><h2 data-i18n="discardWorkingTitle">未保存の変更があります</h2><button class="dialog-close" id="closeDiscardWorkingButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><p data-i18n="discardWorkingBody">読み込んだPPTXはまだ履歴に保存されていません。移動すると、現在の読み込み状態は失われます。</p><div class="dialog-actions"><button class="button" id="cancelDiscardWorkingButton" type="button" data-i18n="cancel">キャンセル</button><button class="button danger" id="confirmDiscardWorkingButton" type="button" data-i18n="discardWorkingContinue">保存せず続ける</button></div></div></dialog><!-- APP:HELP:BEGIN -->
-<dialog id="helpDialog" aria-labelledby="helpHeading">
+<dialog id="helpDialog" aria-labelledby="helpHeading" data-bk-panel="help">
   <div class="dialog-head"><h2 id="helpHeading" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
   <div class="dialog-body" id="helpBody">
     <h3 data-i18n="helpBasicsTitle">基本操作</h3>
