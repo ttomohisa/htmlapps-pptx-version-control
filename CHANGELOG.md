@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 - 2026-12-26
+
+- Save version history and restore .pptxvc backups in browsers that reject Blob storage. Existing projects and backup files remain compatible.
+- Roll back partial writes if storage fails. Keep the unsaved presentation and note available for retry.
+- Check storage for unused objects without loading all saved presentations at once.
+- Explain when to export a backup before closing a private tab.
+
 ## 1.3.0 - 2026-12-25
 
 - Rework Home, the saved version list and the comparison workspace. The comparison leads with the slide title and single numeric change. Navigation and filters leave the slide unobstructed on phones.

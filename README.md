@@ -123,7 +123,9 @@ Changes on different slides, different objects, or different supported propertie
 
 ### Project backup
 
-Project history is stored in IndexedDB. If private browsing prevents a save, keep your original PPTX and try a regular window. Browser data can be cleared, so important projects should also be exported as `.pptxvc` files. To restore one, choose **Saved projects → Open backup** on the home screen and select the `.pptxvc` file.
+History is saved in this browser’s IndexedDB. If the browser rejects file objects, the app retries with the same bytes. Existing projects still open without conversion. If a save fails, keep your original PPTX and check available space and storage permissions in a regular tab.
+
+**Closing a private tab can erase history even after a successful save.** Before closing the tab, choose **Project management → Export project** to save a `.pptxvc` backup. To restore it, choose **Saved projects → Open backup** on the home screen and select the `.pptxvc` file.
 
 A `.pptxvc` file contains project metadata, refs, commits, and the required content-addressed objects. Imported projects are structurally validated and object sizes and SHA-256 hashes are checked before storage.
 

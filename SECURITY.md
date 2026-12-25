@@ -33,7 +33,7 @@ PPTX Version Control does not use WebRTC. The reusable WebRTC component in `comp
 
 PPTX and `.pptxvc` files are handled in the browser. PPTX parsing limits ZIP entry counts, expansion sizes and unsafe paths; backup import checks referenced object sizes, hashes and structural relationships before persistence. Visual rendering blocks linked external media while allowing embedded media. These checks reduce risk but cannot prove that every PowerPoint extension behaves safely or renders faithfully.
 
-History is saved in browser IndexedDB, not remotely backed up. Clearing site data or a browser storage eviction can erase it. Users should export important projects as `.pptxvc` files.
+History is saved in the current browser’s IndexedDB. If file storage fails, the app can store the same bytes in the same database. This keeps private sessions temporary. Closing a private tab, clearing site data or a browser storage eviction can erase history. Export important projects as `.pptxvc` files.
 
 The optional comparison report is a user-initiated HTML download. It is a static document without scripts, linked resources or active links. Report text is escaped and only filtered changes are included. The original PPTX files, media, full slide models and history metadata are not carried over. Speaker-note changes are excluded unless explicitly enabled for that download. The report may still contain confidential changes; review it before sharing.
 

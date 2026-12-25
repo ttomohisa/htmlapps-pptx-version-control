@@ -41,18 +41,20 @@ jobs:
         ./scripts/check-repository.ps1
         node --test tests/mobile-help-footer.test.cjs
         if ($LASTEXITCODE -ne 0) { throw "Footer / Help source regression failed." }
-    - name: Verify phone layout in Chromium
+    - name: Verify phone layout and local storage in Chromium and WebKit
       shell: pwsh
       run: |
         $testTools = Join-Path $env:RUNNER_TEMP "mobile-layout-tests"
         npm install --prefix $testTools --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.58.2
         if ($LASTEXITCODE -ne 0) { throw "Playwright installation failed." }
         $env:NODE_PATH = Join-Path $testTools "node_modules"
-        & (Join-Path $testTools "node_modules/.bin/playwright.cmd") install chromium
-        if ($LASTEXITCODE -ne 0) { throw "Chromium installation failed." }
+        & (Join-Path $testTools "node_modules/.bin/playwright.cmd") install chromium webkit
+        if ($LASTEXITCODE -ne 0) { throw "Browser installation failed." }
         New-Item -ItemType Directory -Force -Path "test-results/mobile-layout" | Out-Null
         node scripts/mobile-layout.browser.cjs 2>&1 | Tee-Object -FilePath "test-results/mobile-layout/browser.log"
         if ($LASTEXITCODE -ne 0) { throw "Phone layout browser regression failed." }
+        node scripts/storage.browser.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Local history browser regression failed." }
         node scripts/comparison-ui.browser.cjs
         if ($LASTEXITCODE -ne 0) { throw "Comparison picker browser regression failed." }
         node scripts/slide-background.browser.cjs

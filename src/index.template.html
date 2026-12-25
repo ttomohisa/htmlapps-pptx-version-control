@@ -921,7 +921,7 @@
     <p data-i18n="helpScopeBody">編集案を分けるにはブランチを作ります。保存前の変更も比較できます。</p>
     <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
     <p data-i18n="helpPrivacyBody">読み込んだPowerPointファイルはブラウザ内で処理され、外部サーバーには送信されません。</p>
-    <p data-i18n="helpBackup">履歴はこのブラウザに保存されます。ブラウザのデータを消す前や別の端末に移すときは、「プロジェクトを書き出す」でバックアップ（.pptxvc）を保存してください。バックアップの上限は読み込み・書き出しともに600 MiBです。Git向けZIPからは復元できません。</p>
+    <p data-i18n="helpBackup">履歴はこのブラウザに保存されます。プライベートブラウズでは、タブを閉じると履歴が消えることがあります。タブを閉じる前やブラウザのデータを消す前、端末を替える前に「プロジェクト管理」→「プロジェクトを書き出す」でバックアップ（.pptxvc）を保存してください。バックアップの上限は読み込み・書き出しともに600 MiBです。Git向けZIPからは復元できません。</p>
     <h3 data-i18n="helpNotesTitle">注意事項</h3>
     <ul>
       <li data-i18n="helpNoteFormat">パスワード付きのPPTXやZIP64形式には対応していません。</li>
@@ -986,7 +986,8 @@ window.addEventListener('pagehide',()=>{blobUrls.forEach(URL.revokeObjectURL);bl
 
 const translations={
 ja:{
-  helpBackup:'履歴はこのブラウザに保存されます。ブラウザのデータを消す前や別の端末に移すときは、「プロジェクトを書き出す」でバックアップ（.pptxvc）を保存してください。バックアップの上限は読み込み・書き出しともに600 MiBです。Git向けZIPからは復元できません。',
+  helpBackup:'履歴はこのブラウザに保存されます。プライベートブラウズでは、タブを閉じると履歴が消えることがあります。タブを閉じる前やブラウザのデータを消す前、端末を替える前に「プロジェクト管理」→「プロジェクトを書き出す」でバックアップ（.pptxvc）を保存してください。バックアップの上限は読み込み・書き出しともに600 MiBです。Git向けZIPからは復元できません。',
+  savedWithBackupTip:'履歴を保存しました。プライベートブラウズではタブを閉じる前に .pptxvc を書き出してください。',
   buildInfo:'アプリ情報',
   exportShort:'書き出す',
   deleteShort:'削除',
@@ -999,7 +1000,8 @@ ja:{
   reportSave:'差分をHTMLで保存',reportTitle:'スライドの差分',reportDownload:'HTMLを保存',reportIncludeNotes:'発表者ノートの差分を含める',reportScopeHint:'元のPPTXやスライド画像は含めません。',reportScope:'{filter} · {count}枚',reportScopeSingle:'{filter} · 1枚',reportEmpty:'保存できる差分はありません。',reportNotesOnly:'ノートの差分を含めると保存できます。',reportSlide:'スライド {path}',reportSnippetsOmitted:'変更内容が長いため、文章は省略しました。',reportImageChanged:'画像を差し替え',reportSaved:'差分のHTMLを保存しました。',helpReport:'「差分をHTMLで保存」は、絞り込んだ変更だけを書き出します。発表者ノートは初期設定では含めません。',
   tabPreview:'プレビュー',previewTitle:'スライドをプレビュー',previewPrev:'前のスライド',previewNext:'次のスライド',previewRendering:'スライドを表示しています…',previewUnavailable:'このスライドを表示できませんでした。',previewEmpty:'表示できるスライドがありません。',diffBreakdownTitle:'変更内容の内訳',discardWorkingTitle:'未保存の変更があります',discardWorkingBody:'読み込んだPPTXはまだ履歴に保存されていません。移動すると、現在の読み込み状態は失われます。',discardWorkingContinue:'保存せず続ける',objectOrderChanged:'重なり順を変更',switchLanguage:'英語に切り替え',compareWithLatest:'最新版と比較',helpHistoryCompare:'履歴の「変更を見る」は直前の版と、「最新版と比較」は今のブランチの保存済み最新版と比べます。比較しても開いているファイルは変わりません。',helpVersionDetails:'履歴の「詳細」で版に名前を付けられます。',brandMeta:'PowerPointの履歴管理・比較',lead:'PowerPointの履歴を保存し、スライドごとに比較できます。',localBadge:'完全ローカル処理',noLocalProjectsBody:'履歴はこのブラウザに保存されます。',chooseUpdatedPptx:'編集後のPPTXを選択',updatedDropTitle:'編集後のPPTXをここにドロップ',projectManagement:'プロジェクト管理',backToHome:'ホームに戻る',fileAndAnalysisDetails:'ファイルと解析の詳細',saveFirstVersion:'最初のバージョンを保存',saveNewVersion:'新しいバージョンを保存',nextSaveFirstTitle:'最初のバージョンを保存',nextSaveFirstBody:'プロジェクト名とメモは変更できます。',nextLoadTitle:'次のバージョンを追加',nextLoadBody:'保存する前に、前回からの変更点を確認できます。',nextNoMeaningfulChange:'解析できる内容の差分はありませんが、元のPPTXファイルは異なります。リンクや未対応の変更も履歴に残せます。',nextSaveChangeTitle:'新しいバージョンを保存',nextSaveChangeBody:'メモに変更点を残せます。',nextPastTitle:'過去のバージョンを確認中',nextPastBody:'この表示は読み取り専用です。最新版に戻るか、このPPTXを保存できます。',unsavedProjectLabel:'保存前のPPTX',projectBranchLabel:'{branch} ブランチ',currentFileMeta:'{slides} スライド · {size}',deleteProject:'プロジェクトを削除',deleteProjectTitle:'プロジェクトを削除しますか？',deleteProjectBody:'このブラウザに保存した履歴・ブランチを削除します。元のPPTXファイル自体は削除しません。',deleteProjectWarning:'この操作は取り消せません。必要なら先にプロジェクトを書き出してください。',projectDeleted:'プロジェクトを削除しました。',workspaceTitle:'PPTX解析',workspaceBody:'PowerPointファイルはこのブラウザ内だけで解析します。',inputFile:'PPTXファイル',statusReady:'PPTXを選択してください',statusLoaded:'解析モデル準備完了',statusError:'読み込みに失敗しました',dropTitle:'PPTXをここにドロップ',choosePptx:'PPTXを選択',processingOpen:'PPTXを解析しています',processingDetail:'パッケージ構造を確認しています。',processingSlides:'意味モデルを作成しています… {current} / {total}',errorTitle:'PPTXを読み込めませんでした',chooseAnother:'別のPPTXを選択',slides:'スライド',parts:'パーツ',media:'メディア',notes:'ノート',packageReady:'PPTXを意味モデルへ変換し、正規化した内容ハッシュを作成しました。元のOOXMLパーツも保持しています。',modelSummary:'{objects}個のオブジェクトを解析 · ハッシュ {fingerprint}',exportTitle:'PPTXを書き出す',exportBody:'現在表示しているPPTXを、元のOOXML構造を保持して保存します。',outputFilename:'出力ファイル名',outputFilenameHint:'拡張子は自動で .pptx が付きます',replacePptx:'別のPPTXを選択',savePptx:'PPTXを保存',roundtripPending:'保存時にパッケージを再構築し、エントリ構造を再検証します。',roundtripBuilding:'パッケージを再構築しています…',roundtripVerified:'再構築後のエントリ構造を検証しました。',roundtripSkipped:'大きなファイルのため、保存後の再読込検証は省略しました。',saved:'PPTXを保存しました。',tabSlides:'スライド',tabSemantic:'解析モデル',tabPackage:'パッケージ',untitled:'無題のスライド',speakerNotes:'発表者ノート',packageGroupSlides:'スライド',packageGroupMedia:'メディア',packageGroupNotes:'ノート',packageGroupLayouts:'レイアウト / テーマ',packageGroupMetadata:'メタデータ',packageGroupOther:'その他',entries:'{count} 件',methodStored:'無圧縮',methodDeflate:'Deflate',methodOther:'方式 {method}',semanticIntro:'スライドや図形を比較しやすい形へ正規化した内部モデルです。履歴・差分・Mergeではこのモデルを基準にします。',semanticPresentationFingerprint:'プレゼンテーションの内容ハッシュ',semanticObjects:'解析したオブジェクト',semanticRelationships:'正規化した参照',semanticVolatile:'除外した内部ノイズ',semanticSlides:'スライド',semanticInspector:'スライド詳細',stableId:'安定ID',sourcePart:'元パーツ',objectCount:'オブジェクト',notesStatus:'発表者ノート',notesPresent:'あり',notesAbsent:'なし',debugDetails:'詳細情報',debugSemantic:'Semantic JSON',debugCanonical:'正規化XML',debugRaw:'元XML',helpTitle:'使い方と注意事項',close:'閉じる',helpBasicsTitle:'基本操作',helpStep1:'最初のPPTXを選び、プレビューで内容を確認します。「サンプルを開く」でファイルを選ばずに比較を試せます。',helpStep2:'プロジェクト名とメモを確認し、「最初のバージョンを保存」を押します。',helpStep3:'PowerPointで編集したら、同じプロジェクトで「編集後のPPTXを選択」を押し、新しいバージョンを保存します。',helpScopeTitle:'主な機能',helpScopeBody:'編集案を分けるにはブランチを作ります。保存前の変更も比較できます。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'読み込んだPowerPointファイルはブラウザ内で処理され、外部サーバーには送信されません。',helpNotesTitle:'注意事項',helpNoteFormat:'パスワード付きのPPTXやZIP64形式には対応していません。',helpNoteBrowser:'圧縮されたPPTXを開くには、DecompressionStream対応のブラウザが必要です。',helpNoteMerge:'マージできない変更は、残したいスライドを選びます。元の版は履歴に残ります。',helpNoteFoundation:'フォントや効果によっては、プレビューがPowerPointと異なる場合があります。',localProjectsTitle:'保存済みプロジェクト',loadingProjects:'プロジェクトを確認しています…',noLocalProjects:'まだプロジェクトはありません',importProject:'バックアップを開く',importProjectHint:'保存した.pptxvcファイルを開く',openProject:'開く',repositoryTitle:'ローカル履歴',repositoryNewBody:'このPPTXから新しいプロジェクトを作成できます。',repositoryProjectBody:'現在のPPTXを選択中のブランチへ保存します。',repositoryLocalNote:'履歴はこのブラウザ内のIndexedDBに保存されます。重要な履歴は .pptxvc でも書き出してください。',projectName:'プロジェクト名',versionNote:'バージョンメモ',versionNotePlaceholder:'変更内容を短く記録',saveVersion:'バージョンを保存',versions:'バージョン',storedObjects:'保存オブジェクト',localStorageSize:'ローカル使用量',exportProject:'プロジェクトを書き出す',exportGit:'Git向けに書き出す',exportGitVersion:'Git向けZIP',gitExported:'Git向けZIPを書き出しました。展開したフォルダーをGitで管理できます。',gitExportFailed:'Git向けZIPを書き出せませんでした。',gitExporting:'Git向けデータを書き出しています…',gitExportTooLarge:'Git向け書き出しがブラウザ内の安全上限を超えました。',newProject:'新しいプロジェクト',optimizeStorage:'ストレージを整理',storageOptimized:'未使用データを整理しました。',storageAlreadyClean:'整理する未使用データはありませんでした。',tabHistory:'履歴',tabDiff:'差分',historyEmpty:'まだ保存されたバージョンはありません。',initialVersion:'初期バージョン',projectCreated:'プロジェクトを作成し、最初のバージョンを保存しました。',versionSaved:'新しいバージョンを保存しました。',duplicateVersion:'意味のある内容が同じバージョンは、すでに最新として保存されています。',projectNameRequired:'プロジェクト名を入力してください。',versionNoteRequired:'バージョンメモを入力してください。',repositoryUnavailable:'このブラウザではローカル履歴を保存できません。PPTXの解析と保存は利用できます。',projectOpenFailed:'プロジェクトを開けませんでした。',projectExported:'プロジェクトを書き出しました。',projectImported:'プロジェクトを読み込みました。',projectImportFailed:'プロジェクトファイルを読み込めませんでした。',projectExportFailed:'プロジェクトを書き出せませんでした。',savingVersion:'バージョンを保存しています…',openingProject:'プロジェクトを開いています…',importingProject:'プロジェクトを読み込んでいます…',exportingProject:'プロジェクトを書き出しています…',branchMain:'main',currentBranch:'現在のブランチ',branches:'ブランチ',tabBranches:'ブランチ',tabMerge:'マージ',mergeTitle:'ブランチをマージ',mergeBody:'別のブランチの変更を現在のブランチへ統合します。',mergeSource:'取り込むブランチ',analyzeMerge:'マージを確認',mergeEmpty:'取り込むブランチを選んで、マージ可能か確認してください。',mergeBase:'共通の起点',mergeInto:'現在のブランチへ',performMerge:'マージする',mergeReady:'競合はありません。この変更は自動で統合できます。',mergeConflictFound:'{count}件の競合があります。競合解決画面で内容を選んでください。',mergeMaterializeFailed:'PPTXへ安全に反映できない変更があります。競合として確認が必要です。',resolveConflicts:'競合を解決',resolverTitle:'競合を解決',resolverBase:'BASE',resolverOurs:'現在',resolverTheirs:'取り込み元',useOurs:'現在を使う',useTheirs:'取り込み元を使う',editManually:'手動で編集',manualResult:'マージ後の文章',useManualResult:'この内容を使う',previousConflict:'前の競合',nextConflict:'次の競合',continueResolution:'解決内容を確認',resolverCreateMerge:'Merge Versionを作成',resolverPreparing:'マージ結果を作成しています…',resolverProgress:'{resolved} / {total} 解決済み',resolverSemanticStage:'内容の競合',resolverPackageStage:'PPTX構造の競合',resolverReadyTitle:'すべての競合を解決しました',resolverReadyBody:'選択した内容でPPTXを再構築しました。Merge Versionを作成できます。',resolverPackageNote:'この競合はPPTX内部の関連情報を含むため、対象スライド全体を「現在」または「取り込み元」から選びます。',resolverDeleted:'（削除）',resolverEmpty:'（空）',resolverManualOnlyText:'手動編集は文章の競合で利用できます。',resolverMaterialFailed:'選択内容でも安全にPPTXを再構築できない競合が残っています。',resolverResolved:'解決済み',resolverUnresolved:'未解決',mergeStale:'ブランチや履歴が更新されました。マージをもう一度確認してください。',mergeAlreadyIncluded:'このブランチの変更はすでに現在のブランチへ含まれています。',mergeCompleted:'ブランチをマージしました。',mergeFailed:'マージできませんでした。',mergeNoOtherBranch:'マージできる別のブランチがありません。',mergeAutoSlides:'自動統合スライド',mergeAutoObjects:'自動統合オブジェクト',mergeAutoProperties:'自動統合プロパティ',mergeConflicts:'競合',mergeConflictSlide:'スライド競合',mergeConflictObject:'オブジェクト競合',mergeConflictProperty:'プロパティ競合',mergeConflictOrder:'スライド順の競合',mergeConflictDeleteModify:'削除と変更が競合',mergeConflictAddAdd:'同じ位置に異なる内容が追加されています',mergeMessagePrefix:'Merge:',mergeCurrent:'現在',mergeSourceBranch:'取り込み元',branchesTitle:'ブランチ',branchesBody:'同じ資料から別の変更系列を作り、切り替えて管理できます。',createBranch:'ブランチを作成',createBranchBody:'起点にするバージョンを選び、新しい変更系列を作成します。',branchName:'ブランチ名',branchNamePlaceholder:'customer-a',branchBase:'起点',branchFromVersion:'この版からブランチ',switchBranch:'切り替え',renameBranch:'名前を変更',deleteBranch:'ブランチを削除',deleteBranchTitle:'ブランチを削除しますか？',deleteBranchBody:'ブランチの参照を削除します。共有されている履歴は残り、未参照データは「ストレージを整理」で削除できます。',branchCreated:'ブランチを作成して切り替えました。',branchSwitched:'ブランチを切り替えました。',branchRenamed:'ブランチ名を変更しました。',branchDeleted:'ブランチを削除しました。',branchNameRequired:'ブランチ名を入力してください。',branchNameInvalid:'このブランチ名は使用できません。',branchExists:'同じ名前のブランチがすでにあります。',cannotDeleteCurrentBranch:'現在のブランチは削除できません。先に別のブランチへ切り替えてください。',branchVersions:'{count} バージョン',branchForkMain:'main の {commit} から分岐',branchForkShared:'共通履歴 {commit}',primaryBranch:'メインの変更系列',renameBranchTitle:'ブランチ名を変更',renameBranchBody:'履歴はそのままにブランチ名だけを変更します。',saveBranchName:'名前を変更',repositoryBranchBody:'現在のPPTXを {branch} の新しいバージョンとして保存します。',head:'HEAD',commitId:'Commit',sourceFile:'元ファイル',fingerprintLabel:'内容ハッシュ',viewChanges:'変更を見る',versionDetails:'バージョン詳細',versionNumber:'バージョン',savedAt:'保存日時',fileSize:'ファイルサイズ',versionDisplayName:'表示名',versionDisplayNamePlaceholder:'任意の表示名',saveName:'名前を保存',versionNameSaved:'表示名を保存しました。',openThisVersion:'このバージョンを開く',saveThisPptx:'このPPTXを保存',revertToVersion:'この版へ戻す',viewingPastVersion:'過去のバージョンを表示しています',returnLatest:'最新版に戻る',pastVersionReadOnly:'過去版の表示中は新しいバージョンを保存できません。最新版に戻るか、別のPPTXを読み込んでください。',versionOpened:'過去のバージョンを開きました。',versionExported:'PPTXを保存しました。',revertTitle:'この版へ戻しますか？',revertBody:'現在の履歴は消しません。選んだ版の内容を、新しいバージョンとして追加します。',cancel:'キャンセル',createRevertVersion:'戻した版を追加',revertVersionPrefix:'復元:',revertCreated:'選んだ版の内容を新しいバージョンとして追加しました。',compareFrom:'比較元',compareTo:'比較先',compareVersions:'比較する',compareSameVersion:'異なる2つのバージョンを選択してください。',details:'詳細',openVersion:'開く',diffEmpty:'履歴の「変更を見る」または上の比較欄から、バージョン間の差分を確認できます。',diffInitial:'初期バージョンの内容',diffAgainst:'前のバージョンとの差分',diffSelected:'選択したバージョンの差分',diffNoiseNote:'relationship IDや保存時メタデータなど、PowerPoint内部だけの変更は除外して比較します。',diffNoChanges:'意味のある変更はありません。PowerPoint内部の保存ノイズだけが変わった場合はここには表示されません。',diffChangedSlides:'変更スライド',diffAddedSlides:'追加',diffRemovedSlides:'削除',diffMovedSlides:'移動',diffText:'文章',diffNumber:'数値',diffObject:'オブジェクト',diffImage:'画像',diffLayout:'配置',diffFormatting:'書式',diffNotes:'発表者ノート',slideAdded:'スライド追加',slideRemoved:'スライド削除',slideMoved:'スライド移動',beforeLabel:'前',afterLabel:'後',changeAdded:'追加',changeRemoved:'削除',changeChanged:'変更',changeReplaced:'差し替え',changeMoved:'移動',objectChanged:'内容変更',imageReplaced:'画像差し替え',notesChanged:'ノート変更',positionX:'横位置',positionY:'縦位置',sizeWidth:'幅',sizeHeight:'高さ',rotation:'回転',fontFamily:'フォント',fontSize:'文字サイズ',fontBold:'太字',fontItalic:'斜体',textColor:'文字色',fillColor:'塗り',lineColor:'線色',lineWidth:'線の太さ',textAnchor:'上下配置',textAlign:'文字揃え',textInsetLeft:'左余白',textInsetRight:'右余白',textInsetTop:'上余白',textInsetBottom:'下余白',noneValue:'なし',yesValue:'あり',noValue:'なし',diffLoadFailed:'差分を読み込めませんでした。',invalidType:'.pptx ファイルを選択してください。',invalidZip:'PowerPointファイルを読み込めません。ファイルが破損している可能性があります。',encryptedZip:'パスワード保護されたPPTXには対応していません。',zip64Unsupported:'ZIP64形式のPPTXには現在対応していません。',compressionUnsupported:'このPPTXで使われている圧縮方式には対応していません。',browserUnsupported:'このブラウザではPPTXを展開できません。最新版のChromeまたはEdgeでお試しください。',pptxStructureMissing:'PowerPointのスライド構造を確認できませんでした。',malformedXml:'PowerPoint内部のXMLを読み込めませんでした。',unsafePackage:'安全上の上限を超えるパッケージのため読み込みを中止しました。',rebuildFailed:'PPTXの再構築に失敗しました。',verifyFailed:'再構築後のパッケージ検証に失敗しました。',cryptoUnsupported:'このブラウザではSHA-256ハッシュを作成できません。'},
 en:{
-  helpBackup:'History is stored in this browser. Before clearing browser data or switching devices, use “Export project” to save a .pptxvc backup. A Git ZIP cannot restore history. Backups can be up to 600 MiB on import and export.',
+  helpBackup:'History is stored in this browser. Closing a private tab can erase it. Before closing a private tab, clearing browser data or switching devices, choose “Project management” → “Export project” to save a .pptxvc backup. A Git ZIP cannot restore history. Backups can be up to 600 MiB on import and export.',
+  savedWithBackupTip:'Version saved. If you are browsing privately, export a .pptxvc backup before closing the tab.',
   buildInfo:'About this app',
   exportShort:'Export',
   deleteShort:'Delete',
@@ -1089,16 +1091,94 @@ const REPO_DB_NAME='pptx-version-control-local-repository',REPO_DB_VERSION=1;let
 function randomId(prefix='p'){if(globalThis.crypto?.randomUUID)return`${prefix}-${crypto.randomUUID()}`;return`${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`}
 function openRepoDb(){if(repoDbPromise)return repoDbPromise;if(!('indexedDB'in globalThis))return Promise.reject(new Error('IndexedDB unavailable'));repoDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(REPO_DB_NAME,REPO_DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('objects'))db.createObjectStore('objects',{keyPath:'id'});if(!db.objectStoreNames.contains('commits')){const st=db.createObjectStore('commits',{keyPath:'id'});st.createIndex('projectId','projectId',{unique:false})}if(!db.objectStoreNames.contains('projects')){const st=db.createObjectStore('projects',{keyPath:'id'});st.createIndex('updatedAt','updatedAt',{unique:false})}if(!db.objectStoreNames.contains('refs')){const st=db.createObjectStore('refs',{keyPath:'id'});st.createIndex('projectId','projectId',{unique:false})}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));req.onblocked=()=>reject(new Error('IndexedDB blocked'))});return repoDbPromise}
 async function repoRequest(store,mode,action){const db=await openRepoDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,mode),st=tx.objectStore(store),req=action(st);let result;req.onsuccess=()=>{result=req.result};req.onerror=()=>reject(req.error);tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction failed'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction aborted'))})}
-const repoGet=(store,key)=>repoRequest(store,'readonly',st=>st.get(key));const repoGetAll=store=>repoRequest(store,'readonly',st=>st.getAll());const repoPut=(store,value)=>repoRequest(store,'readwrite',st=>st.put(value));const repoDelete=(store,key)=>repoRequest(store,'readwrite',st=>st.delete(key));
+async function repoGet(store,key){
+  const record=await repoRequest(store,'readonly',st=>st.get(key));
+  // Both representations can coexist in the original v1 store. Readers expect a Blob.
+  if(store==='objects'&&record?.data instanceof ArrayBuffer)record.data=new Blob([record.data],{type:record.mime});
+  return record;
+}
+const repoGetAll=store=>repoRequest(store,'readonly',st=>st.getAll());const repoPut=(store,value)=>repoRequest(store,'readwrite',st=>st.put(value));const repoDelete=(store,key)=>repoRequest(store,'readwrite',st=>st.delete(key));
 async function repoGetByProject(store,projectId){const db=await openRepoDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly'),idx=tx.objectStore(store).index('projectId'),req=idx.getAll(projectId);req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
-async function repoWrite(records){const db=await openRepoDb();return new Promise((resolve,reject)=>{const tx=db.transaction(['objects','commits','projects','refs'],'readwrite');for(const o of records.objects||[])tx.objectStore('objects').put(o);if(records.commit)tx.objectStore('commits').put(records.commit);for(const c of records.commits||[])tx.objectStore('commits').put(c);if(records.project)tx.objectStore('projects').put(records.project);for(const r of records.refs||[])tx.objectStore('refs').put(r);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction aborted'))})}
+// Some WebKit stores accept structured bytes but reject Blob/File values.
+// Remember a successful fallback only for this page, without detecting private mode.
+let repoUseBytes=false;
+function writeRepoBatch(db,records,allowBlobRetry){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['objects','commits','projects','refs'],'readwrite');
+    const objects=tx.objectStore('objects');
+    let failure,failedObject=false;
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=event=>{
+      // The request has the first error before tx.error is set. Later requests may just report AbortError.
+      if(!failure){
+        failure=event.target.error;
+        failedObject=event.target.source===objects;
+      }
+    };
+    tx.onabort=()=>{
+      const error=failure||tx.error||new DOMException('IndexedDB transaction aborted','AbortError');
+      if(allowBlobRetry&&failedObject&&(error.name==='DataCloneError'||
+          (error.name==='UnknownError'&&/blob/i.test(error.message))))resolve(false);
+      else reject(error);
+    };
+    try{
+      failedObject=true;
+      for(const object of records.objects||[])objects.put(object);
+      failedObject=false;
+      if(records.commit)tx.objectStore('commits').put(records.commit);
+      for(const commit of records.commits||[])tx.objectStore('commits').put(commit);
+      if(records.project)tx.objectStore('projects').put(records.project);
+      for(const ref of records.refs||[])tx.objectStore('refs').put(ref);
+    }catch(error){
+      // A synchronous put() exception does not roll back previously queued writes.
+      failure=error;
+      tx.abort();
+    }
+  });
+}
+async function repoWrite(records){
+  const db=await openRepoDb();
+  const hasBlobs=records.objects?.some(object=>object.data instanceof Blob);
+  if(!hasBlobs||!repoUseBytes){
+    if(await writeRepoBatch(db,records,hasBlobs))return;
+  }
+  // Read one Blob at a time, outside the transaction so it cannot auto-commit between awaits.
+  const objects=[];
+  for(const object of records.objects){
+    const data=object.data instanceof Blob?await object.data.arrayBuffer():object.data;
+    objects.push({...object,data});
+  }
+  await writeRepoBatch(db,{...records,objects},false);
+  repoUseBytes=true;
+}
 function objectBlob(payload,mime='application/octet-stream'){if(payload instanceof Blob)return payload;if(typeof payload==='string')return new Blob([payload],{type:mime});if(payload instanceof Uint8Array)return new Blob([payload],{type:mime});if(payload instanceof ArrayBuffer)return new Blob([payload],{type:mime});return new Blob([JSON.stringify(payload)],{type:mime})}
-async function makeObjectRecord(kind,payload,mime='application/octet-stream',knownId=''){const blob=objectBlob(payload,mime),bytes=new Uint8Array(await blob.arrayBuffer()),id=knownId||await sha256Bytes(bytes);return{id,kind,mime:blob.type||mime,size:blob.size,createdAt:new Date().toISOString(),data:blob}}
+async function makeObjectRecord(kind,payload,mime='application/octet-stream',knownId=''){const blob=objectBlob(payload,mime),id=knownId||await sha256Bytes(new Uint8Array(await blob.arrayBuffer()));return{id,kind,mime:blob.type||mime,size:blob.size,createdAt:new Date().toISOString(),data:blob}}
 async function getJsonObject(id){const obj=await repoGet('objects',id);if(!obj)throw new Error(`Missing object ${id}`);return JSON.parse(await obj.data.text())}
 function semanticSnapshot(m){return{schemaVersion:m.schemaVersion,fingerprint:m.fingerprint,slideSize:m.slideSize,slideCount:m.slideCount,objectCount:m.objectCount,textElementCount:m.textElementCount,mediaCount:m.mediaCount,notesCount:m.notesCount,slides:m.slides.map(slide=>({index:slide.index,stableId:slide.stableId,sourceId:slide.sourceId||'',path:slide.path||'',title:slide.title,notesText:slide.notesText,backgroundColor:slide.backgroundColor??null,notesPath:slide.notesPath||'',slideSize:slide.slideSize,themeFingerprint:slide.themeFingerprint,canonicalXmlSha256:slide.canonicalXmlSha256||'',rawSha256:slide.rawSha256||'',fingerprint:slide.fingerprint,objects:slide.objects.map(o=>({stableId:o.stableId,sourceId:o.sourceId||'',name:o.name||'',type:o.type,placeholder:o.placeholder,text:o.text,geometry:o.geometry,formatting:o.formatting,textLayout:o.textLayout,resource:o.resource?{kind:o.resource.kind,sha256:o.resource.sha256,size:o.resource.size}:null,shapePreset:o.shapePreset,isTextBox:o.isTextBox,hyperlinks:o.hyperlinks||[],fingerprint:o.fingerprint}))}))}}
 async function getHeadRef(projectId){const refName=await getActiveBranchRefName(projectId);return getBranchRef(projectId,refName)}
 async function loadProjectHistory(projectId,refName=''){const target=refName||await getActiveBranchRefName(projectId),ref=await getBranchRef(projectId,target);if(!ref?.commitId)return[];const out=[],seen=new Set();let id=ref.commitId;while(id&&!seen.has(id)){seen.add(id);const c=await repoGet('commits',id);if(!c)break;out.push(c);id=c.parents?.[0]||''}return out}
-async function computeProjectStats(projectId){const commits=await reachableCommits(projectId),ids=new Set();for(const c of commits){ids.add(c.tree);try{const tree=await getJsonObject(c.tree);if(tree.package?.object)ids.add(tree.package.object);if(tree.semantic?.object)ids.add(tree.semantic.object)}catch{}}let size=0,count=0;for(const id of ids){const o=await repoGet('objects',id);if(o){size+=Number(o.size)||0;count++}}return{count,size,commitCount:commits.length}}
+async function repoObjectSize(id){
+  // Skip the extra ArrayBuffer-to-Blob copy when only the recorded size is needed.
+  const row=await repoRequest('objects','readonly',store=>store.get(id));
+  return row?Number(row.size)||0:null;
+}
+async function computeProjectStats(projectId){
+  const commits=await reachableCommits(projectId),ids=new Set();
+  for(const c of commits){
+    ids.add(c.tree);
+    try{
+      const tree=await getJsonObject(c.tree);
+      if(tree.package?.object)ids.add(tree.package.object);
+      if(tree.semantic?.object)ids.add(tree.semantic.object);
+    }catch{}
+  }
+  let size=0,count=0;
+  for(const id of ids){
+    const bytes=await repoObjectSize(id);
+    if(bytes!==null){size+=bytes;count++}
+  }
+  return{count,size,commitCount:commits.length};
+}
 function branchRefName(name){return`refs/heads/${name}`}
 function branchShortName(ref){return String(ref||'').replace(/^refs\/heads\//,'')||'main'}
 async function getHeadSymbolic(projectId){return repoGet('refs',`${projectId}:HEAD`)}
@@ -1157,7 +1237,35 @@ async function openVersionDialog(commitId){if(!commitId||state.busy)return;inval
 async function saveVersionLabel(){const session=state.versionDialogSession,id=state.detailCommitId;if(!session||!versionDialogIsCurrent(session)||!$('#versionDialog').open||!id||state.versionLabelSaves.has(id))return;const label=$('#versionLabelInput').value.trim().slice(0,100),context=state.versionDialogContext;state.versionLabelSaves.add(id);$('#saveVersionLabelButton').disabled=true;try{const commit=await repoGet('commits',id);if(!commit||commit.projectId!==session.projectId)return;const updated={...commit};if(label)updated.label=label;else delete updated.label;await repoPut('commits',updated);if(state.versionDialogContext!==context||state.project?.id!==session.projectId)return;state.history=state.history.map(c=>c.id===id?updated:c);if(state.diffResult?.commit?.id===id)state.diffResult.commit=updated;if(state.diffResult?.parent?.id===id)state.diffResult.parent=updated;if(state.compareSession?.to?.commitId===id){state.compareSession.to._commit=updated;state.compareSession.to.label=commitDisplayName(updated)}if(state.compareSession?.from?.commitId===id){state.compareSession.from._commit=updated;state.compareSession.from.label=commitDisplayName(updated)}renderHistory();renderDiff();if(versionDialogIsCurrent(session)&&$('#versionDialog').open){$('#versionDialogTitle').textContent=commitDisplayName(updated);AppToast.show({message:t('versionNameSaved'),tone:'success'})}}catch(e){if(versionDialogIsCurrent(session)&&$('#versionDialog').open){console.error(e);AppToast.show({message:t('projectOpenFailed'),tone:'error'})}}finally{state.versionLabelSaves.delete(id);if(state.detailCommitId===id&&state.versionDialogSession&&versionDialogIsCurrent(state.versionDialogSession)&&$('#versionDialog').open)$('#saveVersionLabelButton').disabled=false}}
 function requestRevert(commitId){const commit=state.history.find(c=>c.id===commitId);if(!commit||commitId===state.history[0]?.id)return;state.pendingRevertId=commitId;$('#revertSummary').innerHTML='';const strong=document.createElement('strong');strong.textContent=`v${versionNumberForCommit(commitId)} · ${commitDisplayName(commit)}`;const span=document.createElement('span');span.textContent=`${formatDate(commit.createdAt)} · ${commit.sourceFileName}`;$('#revertSummary').append(strong,span);closeVersionDialog();$('#revertDialog').showModal()}
 async function createRevertVersion(){const targetId=state.pendingRevertId;if(!targetId||!state.project||state.busy)return;state.busy=true;$('#confirmRevertButton').disabled=true;setStatus(t('savingVersion'));try{const target=await repoGet('commits',targetId),head=await getHeadRef(state.project.id),parentId=head?.commitId||'';if(!target||!parentId)throw new Error('Missing commit');const createdAt=new Date().toISOString(),message=`${t('revertVersionPrefix')} ${commitDisplayName(target)}`,commitCore={schemaVersion:1,projectId:state.project.id,parents:[parentId],tree:target.tree,message,createdAt,sourceFileName:target.sourceFileName,sourceSha256:target.sourceSha256,fingerprint:target.fingerprint},commitId=await sha256Text(stableStringify(commitCore)),commit={id:commitId,...commitCore},project={...state.project,updatedAt:createdAt,versionCount:(state.project.versionCount||0)+1,headRef:state.currentBranchRef},refs=[{id:`${project.id}:HEAD`,projectId:project.id,name:'HEAD',symbolic:state.currentBranchRef},{id:`${project.id}:${state.currentBranchRef}`,projectId:project.id,name:state.currentBranchRef,commitId}];await repoWrite({commit,project,refs});state.project=project;state.history=await loadProjectHistory(project.id,state.currentBranchRef);state.repoStats=await computeProjectStats(project.id);state.checkoutCommitId='';state.pendingRevertId='';$('#revertDialog').close();await refreshLocalProjects();state.busy=false;await loadStoredCommit(commitId,{checkout:false,toast:false,openHistory:true,skipDiscardCheck:true});await showCommitDiff(commitId,{activate:true});AppToast.show({message:t('revertCreated'),tone:'success'})}catch(e){console.error(e);AppToast.show({message:t('projectOpenFailed'),tone:'error'})}finally{state.busy=false;$('#confirmRevertButton').disabled=false;setStatus(state.model?t('statusLoaded'):t('statusReady'),state.model?'success':'ready');renderRepositoryPanel();renderBranches()}}
-async function garbageCollectRepository(){const projects=await repoGetAll('projects'),reachableCommitIds=new Set();for(const project of projects||[])for(const c of await reachableCommits(project.id))reachableCommitIds.add(c.id);const commits=await repoGetAll('commits');let removedCommits=0;for(const c of commits||[])if(!reachableCommitIds.has(c.id)){removedCommits++;await repoDelete('commits',c.id)}const reachableObjects=new Set();for(const id of reachableCommitIds){const c=await repoGet('commits',id);if(!c)continue;reachableObjects.add(c.tree);try{const tree=await getJsonObject(c.tree);if(tree.package?.object)reachableObjects.add(tree.package.object);if(tree.semantic?.object)reachableObjects.add(tree.semantic.object)}catch{}}const objects=await repoGetAll('objects');let count=0,bytes=0;for(const o of objects||[])if(!reachableObjects.has(o.id)){count++;bytes+=Number(o.size)||0;await repoDelete('objects',o.id)}return{removedCommits,removedObjects:count,bytes}}
+async function garbageCollectRepository(){
+  // Limit cleanup to pre-existing keys. getAll() would load every saved ArrayBuffer at once.
+  const keys=await repoRequest('objects','readonly',store=>store.getAllKeys());
+  const commits=await repoRequest('commits','readonly',store=>store.getAllKeys());
+  const projects=await repoGetAll('projects'),reachableCommitIds=new Set(),reachableObjects=new Set();
+  // Read all live trees before deleting anything. A failed read is not evidence of an unused object.
+  for(const project of projects){
+    for(const commit of await reachableCommits(project.id)){
+      reachableCommitIds.add(commit.id);
+      const tree=await getJsonObject(commit.tree);
+      if(!tree.package?.object||!tree.semantic?.object)throw new Error('Incomplete tree object');
+      reachableObjects.add(commit.tree);
+      reachableObjects.add(tree.package.object);
+      reachableObjects.add(tree.semantic.object);
+    }
+  }
+  let removedCommits=0;
+  for(const id of commits)if(!reachableCommitIds.has(id)){
+    await repoDelete('commits',id);
+    removedCommits++;
+  }
+  let count=0,bytes=0;
+  for(const id of keys)if(!reachableObjects.has(id)){
+    bytes+=(await repoObjectSize(id))||0;
+    await repoDelete('objects',id);
+    count++;
+  }
+  return{removedCommits,removedObjects:count,bytes};
+}
 async function optimizeStorage(){if(!state.repoReady||state.busy)return;state.busy=true;$('#optimizeStorageButton').disabled=true;try{const result=await garbageCollectRepository();if(state.project){state.repoStats=await computeProjectStats(state.project.id);renderRepositoryPanel()}$('#storageActionResult').textContent=(result.removedObjects||result.removedCommits)?`${result.removedCommits+result.removedObjects} · ${formatBytes(result.bytes)}`:'';AppToast.show({message:t((result.removedObjects||result.removedCommits)?'storageOptimized':'storageAlreadyClean'),tone:'success'})}catch(e){console.error(e);AppToast.show({message:t('projectOpenFailed'),tone:'error'})}finally{state.busy=false;$('#optimizeStorageButton').disabled=false}}
 
 function normalizeDiffText(value){return String(value||'').normalize('NFKC').replace(/\s+/g,' ').trim()}
@@ -1435,15 +1543,16 @@ async function saveCurrentVersion(){if(!state.model||state.busy||!state.repoRead
   // A selected tab belongs to the current working PPTX. Recheck when the asynchronous comparison finishes.
   const tabChoiceAtLoad=state.sourceTabChoiceEpoch, manualCompareAtSave=state.manualCompareEpoch;
   const mayNavigate=()=>state.tabChoiceEpoch===tabChoiceAtLoad;
+  const usedBytesBeforeSave=repoUseBytes;
   let savedVersion=null;
   state.busy=true;$('#saveVersionButton').disabled=true;scheduleMobileWorkflowAction();setStatus(t('savingVersion'));
   try{let project=state.project,created=!project;if(!project){const now=new Date().toISOString();project={id:randomId('project'),name:projectName,createdAt:now,updatedAt:now,headRef:'refs/heads/main',versionCount:0};state.currentBranchRef='refs/heads/main';state.currentBranch='main'}const activeRef=state.currentBranchRef||project.headRef||'refs/heads/main',head=await getBranchRef(project.id,activeRef),parentId=head?.commitId||'';if(parentId){const parent=await repoGet('commits',parentId);if(parent&&parent.sourceSha256===state.model.sourceSha256){setStatus(t('statusLoaded'),'success');AppToast.show({message:t('duplicateVersion'),tone:'error'});return}}const sourceBlob=state.file instanceof Blob?state.file:new Blob([await state.file.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),sourceObj=await makeObjectRecord('pptx',sourceBlob,'application/vnd.openxmlformats-officedocument.presentationml.presentation',state.model.sourceSha256),semanticJson=stableStringify(semanticSnapshot(state.model)),semanticObj=await makeObjectRecord('semantic',semanticJson,'application/json'),treeData={schemaVersion:1,package:{object:sourceObj.id,filename:state.model.filename,size:sourceObj.size},semantic:{object:semanticObj.id,fingerprint:state.model.fingerprint},sourceSha256:state.model.sourceSha256},treeJson=stableStringify(treeData),treeObj=await makeObjectRecord('tree',treeJson,'application/json'),createdAt=new Date().toISOString(),commitCore={schemaVersion:1,projectId:project.id,parents:parentId?[parentId]:[],tree:treeObj.id,message,createdAt,sourceFileName:state.model.filename,sourceSha256:state.model.sourceSha256,fingerprint:state.model.fingerprint},commitId=await sha256Text(stableStringify(commitCore)),commit={id:commitId,...commitCore};project={...project,updatedAt:createdAt,versionCount:(project.versionCount||0)+1,headRef:activeRef};const refs=[{id:`${project.id}:HEAD`,projectId:project.id,name:'HEAD',symbolic:activeRef},{id:`${project.id}:${activeRef}`,projectId:project.id,name:activeRef,commitId}];await repoWrite({objects:[sourceObj,semanticObj,treeObj],commit,project,refs});state.project=project;await refreshBranchState(project.id);state.history=await loadProjectHistory(project.id,activeRef);state.repoStats=await computeProjectStats(project.id);$('#commitMessageInput').value='';await refreshLocalProjects();
     savedVersion={commitId,parentId};
     setStatus(t('statusLoaded'),'success');
-    AppToast.show({message:t(created?'projectCreated':'versionSaved'),tone:'success'});
+    if(!usedBytesBeforeSave&&repoUseBytes)AppToast.show({message:t('savedWithBackupTip'),tone:'success',duration:6500});
+    else AppToast.show({message:t(created?'projectCreated':'versionSaved'),tone:'success'});
   }catch(e){
-  // Some IndexedDB implementations report a write error before tx.error is populated.
-  const storageFailure=!e||['QuotaExceededError','UnknownError','SecurityError'].includes(e.name);
+  const storageFailure=!e||['QuotaExceededError','UnknownError','SecurityError','DataCloneError','AbortError'].includes(e.name);
   if(!storageFailure)console.error(e);
   const message=storageFailure?t('saveStorageError'):String(e.message||e);
   setStatus(message,'error');
