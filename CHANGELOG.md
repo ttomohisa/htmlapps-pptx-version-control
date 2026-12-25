@@ -9,6 +9,8 @@
 - Open a read-only revenue comparison directly from the home screen, including offline, without creating a project.
 - Save a filtered HTML report from the sample. Formatting reports now include the previous and new slide background colors.
 - Return focus to the HTML export button when the report dialog closes, including after a pointer click in WebKit.
+- Keep Help open while using Enter or Space to read About this app and its license notices.
+- Collapse filters and slide navigation when opening the phone sample after a project review.
 
 ## 1.2.1 - 2026-12-17
 

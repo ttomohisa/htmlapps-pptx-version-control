@@ -929,8 +929,9 @@
       <li data-i18n="helpNoteFoundation">フォントや効果によっては、プレビューがPowerPointと異なる場合があります。</li>
       <li data-i18n="helpNoteMerge">マージできない変更は、残したいスライドを選びます。元の版は履歴に残ります。</li>
     </ul>
+    <p class="sr-only" id="aboutKeys"><span data-bk-ja>Enter またはスペースで項目を開閉できます。Esc でヘルプを閉じます。</span><span data-bk-en>Press Enter or Space to toggle a section. Press Escape to close Help.</span></p>
     <details data-bk-about class="build-details" id="appInfo">
-      <summary>
+      <summary aria-describedby="aboutKeys">
         <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
         <span data-i18n="buildInfo">アプリ情報</span>
         <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1959,7 +1960,13 @@ $('#languageButton').addEventListener('click',()=>{language=language==='ja'?'en'
   help.showModal();
   $('#helpBody').scrollTop=0;
 });
-$('#closeHelpButton').addEventListener('click',()=>help.close());help.addEventListener('click',e=>{const r=help.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)help.close()});
+$('#closeHelpButton').addEventListener('click',()=>help.close());
+help.addEventListener('click',event=>{
+  // Keyboard activation of a child control can report a click at (0, 0).
+  if(event.target!==help)return;
+  const r=help.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)help.close();
+});
 $('#footerVersion').textContent=`v${APP_CONFIG.version}`;
 $('#buildVersion').textContent=APP_CONFIG.version;
 const builtAt=new Date(BUILD_MANIFEST.generatedAtUtc);
@@ -1993,6 +2000,7 @@ async function openSampleComparison() {
     state.compareChangedOnly = false;
     state.compareFilter = 'all';
     state.visualMode = 'side';
+    setReviewLayout();
     showState('sample');
     $('#sampleState').append($('#diffContent'));
     $('#sampleState').hidden = false;

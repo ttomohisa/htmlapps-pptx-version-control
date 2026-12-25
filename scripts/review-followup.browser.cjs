@@ -236,6 +236,18 @@ async function report(page,file,locale){
   assert.equal(await dialog.isVisible(),false);
   await page.locator('#diffTab').click();
   assert.equal(await page.locator('#reportOpenButton').isVisible(),false);
+  if (page.viewportSize().width <= 760) {
+    // The phone panels opened above are shared by the real project and the sample.
+    const panels = page.locator('#reviewFilters, #reviewSlidePicker');
+    assert.deepEqual(await panels.evaluateAll(nodes => nodes.map(el => el.open)), [true, true]);
+    await page.locator('#projectTools > summary').click();
+    await page.locator('#newProjectButton').click();
+    await page.locator('#confirmDiscardWorkingButton').click();
+    await page.locator('#openSampleButton').click();
+    await page.locator('#sampleState #reviewDelta').waitFor();
+    assert.deepEqual(await panels.evaluateAll(nodes => nodes.map(el => el.open)), [false, false],
+      'the sample must start with compact filters and slide navigation after a project');
+  }
 }
 async function main(){
   const modes=selected==='all'?['tabs','mobile','report']:selected.split(',');

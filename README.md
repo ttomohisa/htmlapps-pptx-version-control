@@ -74,7 +74,7 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 In **History → Details**, edit a version’s display name and choose **Save name**. The name is captured when you press Save, so switching or closing details cannot save another version’s input. Repeated clicks share one pending save; a failed save can be retried. Labels do not change the saved PPTX or commit identity.
 
-A sample is included at `examples/sample-presentation.pptx`. For the version, UTC build time and licenses, open **? → How to use & notes → About this app**.
+A sample is included at `examples/sample-presentation.pptx`. For the version, UTC build time and licenses, open **? → How to use & notes → About this app**. Press Enter or Space to toggle a section and Escape to close Help.
 
 ### Visual Compare
 

@@ -93,7 +93,15 @@ for (const path of targets) {
       assert.equal(h.nodes.find(n => n.tag === 'h2' && n.dataset.i18n === 'helpTitle').textContent, label);
       h.$('#helpButton').click(); assert.equal(h.$('#helpDialog').open, true);
       h.$('#closeHelpButton').click(); assert.equal(h.$('#helpDialog').open, false);
-      h.$('#helpButton').click(); h.$('#helpDialog').click({clientX:0, clientY:0}); assert.equal(h.$('#helpDialog').open, false);
+      h.$('#helpButton').click();
+      const dialog = h.$('#helpDialog');
+      // A keyboard click can bubble from inside with the same coordinates as a backdrop click.
+      dialog.click({target:h.$('#appInfo'), clientX:0, clientY:0});
+      assert.equal(dialog.open, true, 'activating a control in Help keeps the dialog open');
+      dialog.click({target:dialog, clientX:50, clientY:50});
+      assert.equal(dialog.open, true, 'clicking the dialog surface keeps it open');
+      dialog.click({target:dialog, clientX:0, clientY:0});
+      assert.equal(dialog.open, false, 'the backdrop still closes Help');
       h.$('#languageButton').click();
     }
   });
