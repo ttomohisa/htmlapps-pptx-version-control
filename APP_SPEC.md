@@ -53,7 +53,7 @@
 ## Home screen, footer and Help metadata
 
 - Keep the app name, language switch and Help visible in the header, without a version badge. Show a single introductory sentence on the home screen, with separate actions for starting with a PPTX and opening a .pptxvc backup.
-- On desktop, show the local-processing badge, drag-and-drop hints and an informational footer (version, MIT License and GitHub). At up to 760px, hide those items but keep the file controls and working navigation.
+- On desktop, show the local-processing badge, drag-and-drop hints and an informational footer (version, MIT License and GitHub). At up to 760px, hide the drag-and-drop hints but keep the file controls and working navigation.
 - End Help with a collapsed About this app section on all screen sizes. Display the configured version, MIT License and the actual build time (manifest generatedAtUtc in UTC); make app and renderer notices available offline. On reopening Help start at the top with the disclosures closed.
 - Use `Fully local processing` for the existing `完全ローカル処理` badge. Keep distinct privacy statements, app versions, dependencies and application behavior unchanged.
 
@@ -642,3 +642,11 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 - Match the localized question-mark button title and accessible name to the dialog heading: `使い方と注意事項` / `How to use & notes`.
 - Keep Japanese privacy copy `完全ローカル処理` and the existing accurate English equivalent.
 - Keep the full title readable at 320px. Changing language must not change the active project or its contents.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
