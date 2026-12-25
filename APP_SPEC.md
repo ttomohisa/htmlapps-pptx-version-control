@@ -1,5 +1,13 @@
 # PPTX Version Control — App Specification
 
+## v1.3.1 — Local history on browsers that reject Blob storage
+
+- Save versions, merge results and imported backups in a single IndexedDB transaction per attempt. If the database rejects a Blob, wait for rollback and retry once using the original bytes. Preserve the existing database, object IDs, MIME types and .pptxvc format.
+- Open projects containing either or both storage representations. Reload, compare, download and export must reproduce the same original PPTX bytes. No browser or private-mode detection is needed.
+- Storage cleanup must enumerate object keys without loading every saved presentation into memory. Keep all reachable objects if a tree cannot be read.
+- Never acknowledge an aborted write. Report quota and permission errors without retrying. Keep an unsaved presentation and its memo available after a failed save.
+- Explain that private tabs may lose history when closed. Recommend exporting a .pptxvc backup before closing them.
+
 ## v1.3.0 — Comparison and backup improvements
 
 - A slide changing from an inherited white background to a yellow solid fill appears as one changed slide under Formatting. The user can open Visual Compare before saving any byte-different PPTX.
@@ -229,7 +237,7 @@ Detailed implementation terms stay inside this analysis/detail area instead of b
 
 The repository layer uses IndexedDB and contains four logical stores:
 
-- `objects`: SHA-256 keyed blobs for source PPTX, canonical semantic snapshots, and tree objects
+- `objects`: SHA-256 keyed source PPTX, canonical semantic snapshots and trees, stored as Blob or ArrayBuffer and read as Blob
 - `commits`: immutable version records with parent, tree, message, timestamp, source filename, source SHA-256, and semantic fingerprint
 - `projects`: project metadata and total reachable-version count
 - `refs`: symbolic `HEAD` plus one or more `refs/heads/*` branch refs

@@ -13,6 +13,12 @@
 
 For GitHub Pages, one initial request downloads the HTML. Clear the Network panel after the page has loaded, then test the complete app flow.
 
+## Local history and private tabs
+
+Run `node scripts/storage.browser.cjs` after building, with Playwright Chromium and WebKit installed. The test serves the built HTML locally to a fresh browser context and checks rollback, retry, reload and .pptxvc round trips.
+
+For a device check, use the sample presentation in a regular Safari tab and then in a private tab. Save a version, reload the same tab, reopen the project and export a backup. Before closing the private tab, confirm the .pptxvc file is in Files. Open that backup in a regular tab and check the version note and original PPTX. A closed private tab need not retain any site data.
+
 
 ## Self-extracting variant
 
