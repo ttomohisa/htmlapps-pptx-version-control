@@ -53,6 +53,13 @@ async function main() {
           const titleBox = await page.locator('#reviewDelta').boundingBox();
           const frameBox = await page.locator('#visualFromFrame').boundingBox();
           assert.ok(titleBox.y >= 0 && frameBox.y + 80 < 700, 'delta and slide are in the initial viewport');
+          if (width <= 760) await page.locator('#reviewFilters > summary').click();
+          await page.locator('#reportOpenButton').click();
+          await page.locator('#reportDialog').waitFor();
+          assert.equal(await page.locator('#reportIncludeNotes').isChecked(), false);
+          assert.equal(await page.locator('#reportDownloadButton').isEnabled(), true);
+          await page.keyboard.press('Escape');
+          await page.locator('#reportDialog').waitFor({state: 'hidden'});
           if (width <= 760) {
             await page.locator('#reviewSlidePicker > summary').click();
           }

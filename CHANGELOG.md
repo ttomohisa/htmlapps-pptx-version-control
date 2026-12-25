@@ -1,12 +1,25 @@
 # Changelog
 
-## 1.3.0 - 2026-11-26
+## 1.3.0 - 2026-12-25
 
 - Rework Home, the saved version list and the comparison workspace. The comparison leads with the slide title and single numeric change. Navigation and filters leave the slide unobstructed on phones.
 - Report slide background color changes under Formatting and allow visual review before saving whenever the PPTX bytes differ.
 - Recognize full-width Japanese amounts and percentages in the Numbers filter. The comparison displays the original spelling and units.
 - Apply the same 600 MiB file-size limit when exporting and importing project backups. Show the required size if a backup exceeds the limit.
 - Open a read-only revenue comparison directly from the home screen, including offline, without creating a project.
+- Save a filtered HTML report from the sample. Formatting reports now include the previous and new slide background colors.
+
+## 1.2.1 - 2026-12-17
+
+- Keep the selected workspace tab when a background comparison finishes after a save. An explicit comparison takes precedence.
+- On phones, pin the same Save button only when it is outside the view, without duplicating it or covering text input.
+- Save filtered slide changes as a standalone HTML report. Speaker-note changes are opt-in for each export; source decks and thumbnails are not included.
+- Make the active comparison filter apply to markers and the current slide’s change details as well as to the slide list.
+- Use lighter separators in the comparison toolbar and keep the green selection states.
+- Separate the initial PPTX picker from saved projects and backup import. Show drag hints on desktop and keep file selection within reach on phones.
+- Move version information out of the header. Show the version, UTC build time and offline license texts at the end of Help, and add a desktop source link.
+- Show a storage warning and keep the form available for retry when the browser rejects a version save instead of displaying “null”.
+- Keep the full app name visible at 320px, reset Help when reopened and correct singular English version counts.
 
 ## 1.2.0 - 2026-11-23
 

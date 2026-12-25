@@ -59,6 +59,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { throw "Slide background comparison regression failed." }
         node scripts/sample-comparison.browser.cjs
         if ($LASTEXITCODE -ne 0) { throw "Offline sample comparison regression failed." }
+        node scripts/review-followup.browser.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Review, mobile save or filtered report regression failed." }
         node scripts/workspace-review.browser.cjs
         if ($LASTEXITCODE -ne 0) { throw "History, changed-slide navigation and phone tabs browser regression failed." }
         node scripts/preview-tab.browser.cjs

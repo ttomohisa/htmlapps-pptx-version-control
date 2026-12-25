@@ -63,10 +63,10 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 ## Usage
 
-1. Drop or choose the first `.pptx` file, then use **Preview** to inspect its slides.
+1. Select **Choose a PPTX** and inspect the slides in **Preview**. On desktop you can also drop a file.
 2. Enter a project name and version note, then save the first version.
 3. Edit the presentation normally in PowerPoint.
-4. Drop the edited PPTX into the **edited PPTX** area, or choose it with the file button.
+4. In the same project, select **Choose edited PPTX** and open your revised file.
 5. Review the detected changes and save the next version.
 6. Use **Compare** to choose any saved versions or branch heads and inspect both Semantic Diff and the rendered slides.
 7. Use **Branches** and **Merge** when you need to split or combine work.
@@ -74,7 +74,7 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 In **History → Details**, edit a version’s display name and choose **Save name**. The name is captured when you press Save, so switching or closing details cannot save another version’s input. Repeated clicks share one pending save; a failed save can be retried. Labels do not change the saved PPTX or commit identity.
 
-A small first-run sample is included at `examples/sample-presentation.pptx`.
+A sample is included at `examples/sample-presentation.pptx`. For the version, UTC build time and licenses, open **? → How to use & notes → About this app**.
 
 ### Visual Compare
 
@@ -95,7 +95,15 @@ After dropping an edited PPTX, **Visual Compare** can also compare the current b
 
 You can open Visual Compare whenever the file bytes differ, even when the change list is empty. Use **Formatting** to review slide background color changes and **Numbers** for changes such as `１００万円 → １５０万円`. Values keep their original spelling.
 
+### Save changes as HTML
+
+Choose a comparison filter, then select **Save changes as HTML**. With Numbers selected, for example, the file contains the before-and-after numbers on changed slides. All also includes slide additions, removals and moves. Unchanged slides, original PPTX files and slide images are left out. If a long text change cannot be isolated safely, the report shows a summary instead of the original text.
+
+Speaker-note changes are off by default. Turn on **Include speaker-note changes** only when needed. You can edit the filename and open the HTML offline in a browser. Check the file before sharing it.
+
 ### History and restore
+
+Saving a new version prepares a comparison with its parent without replacing a tab you chose. On phones, the Save button moves to the bottom only when its usual place in the form is outside the view.
 
 History search filters versions within the currently selected branch without changing saved versions or HEAD.
 
@@ -115,7 +123,7 @@ Changes on different slides, different objects, or different supported propertie
 
 ### Project backup
 
-Project history is stored in IndexedDB. Browser data can be cleared, so important projects should also be exported as `.pptxvc` files.
+Project history is stored in IndexedDB. If private browsing prevents a save, keep your original PPTX and try a regular window. Browser data can be cleared, so important projects should also be exported as `.pptxvc` files. To restore one, choose **Saved projects → Open backup** on the home screen and select the `.pptxvc` file.
 
 A `.pptxvc` file contains project metadata, refs, commits, and the required content-addressed objects. Imported projects are structurally validated and object sizes and SHA-256 hashes are checked before storage.
 

@@ -17,3 +17,4 @@ Do not assume that a package being available from npm makes it compatible with M
 - License: Apache-2.0
 - Purpose: High-fidelity local PPTX slide rendering for the Side by side, Overlay, Split, and Blink Visual Compare views.
 - Homepage: https://github.com/aiden0z/pptx-renderer
+- Offline notices: **How to use & notes → About this app → Third-party licenses**. The build includes the pinned package’s `THIRD_PARTY_NOTICES.md` and `LICENSE`, plus `licenses/mtx-decompressor-MPL-2.0.txt` and `licenses/ECMA-text-copyright-notice.txt`.

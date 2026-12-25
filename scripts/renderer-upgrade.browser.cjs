@@ -52,7 +52,7 @@ async function main() {
         const requests = [];
         page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
         await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);
-        await page.locator('#versionBadge').waitFor();
+        await page.locator('#brandName').waitFor();
         const result = await page.evaluate(async base64 => {
           const assets = window.StandaloneAssets;
           if (!assets?.has('pptx-renderer', 'browser')) throw new Error('Bundled renderer asset absent');

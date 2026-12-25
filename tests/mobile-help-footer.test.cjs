@@ -1,6 +1,32 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync('src/index.template.html','utf8');
-test('phone informational footer only',()=>assert.ok(html.includes('@media (max-width: 760px) { main > .footer { display: none; } }')));
-test('build version belongs to final Help metadata',()=>{assert.match(html, /class="help-build"/);assert.equal((html.match(/id="buildVersion"/g)||[]).length,1);const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);assert.ok(html.indexOf('id="buildVersion"')>start&&html.indexOf('id="buildVersion"')<end);});
-test('canonical local badge',()=>assert.ok(html.includes("localBadge:'Fully local processing'")));
-test('all metadata IDs occur once in final Help child',()=>{const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);const help=html.slice(start,end);for(const id of ["buildVersion"]){assert.equal(html.split('id="'+id+'"').length-1,1);assert.ok(help.includes('id="'+id+'"'));}assert.match(help,/<p class="help-build">[\s\S]*<\/p>\s*<\/div>\s*(?:<\/div>\s*)?$/);});
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('src/index.template.html', 'utf8');
+
+test('header leaves room for the full app name; the version and source belong in the desktop footer', () => {
+  const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
+  assert.doesNotMatch(header, /versionBadge|v\d+\.\d+\.\d+/);
+  assert.match(footer, /id="footerVersion"/);
+  assert.match(footer, /MIT License/);
+  assert.match(footer, /href="https:\/\/github\.com\/ttomohisa\/htmlapps-pptx-version-control"/);
+  assert.ok(html.includes('@media (max-width: 760px) { main > .footer { display: none; } }'));
+});
+
+test('Help ends with one app information section containing offline license notices and build fields', () => {
+  const help = html.match(/<dialog id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  const about = help.match(/<details class="build-details"[\s\S]*<\/details>\s*<\/div>\s*$/)?.[0] || '';
+  for (const id of ['buildVersion', 'builtAt']) {
+    assert.equal(html.split('id="' + id + '"').length - 1, 1, id);
+    assert.ok(about.includes('id="' + id + '"'), id);
+  }
+  assert.ok(about.includes('id="mitLicense"') && about.includes('id="libraryNotices"'));
+  const built = fs.readFileSync('pptx-version-control.html', 'utf8');
+  const {notices} = JSON.parse(built.match(/^const assetBundle=(.+);$/m)[1]);
+  assert.equal(notices.app.replace(/\r\n/g, '\n'), fs.readFileSync('LICENSE', 'utf8').replace(/\r\n/g, '\n'));
+  assert.ok(notices.renderer.includes('@aiden0z/pptx-renderer') && notices.renderer.includes('Apache License'));
+  assert.ok(notices.renderer.includes('mtx-decompressor') && notices.renderer.includes('Mozilla Public License'));
+  assert.ok(notices.renderer.includes('Copyright © Ecma International'));
+});
+
+test('canonical local badge', () => assert.ok(html.includes("localBadge:'Fully local processing'")));

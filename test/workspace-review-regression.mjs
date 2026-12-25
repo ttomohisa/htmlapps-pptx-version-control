@@ -13,7 +13,7 @@ function setup(){
   {changed:true,categoryCounts:{text:0}},
   {changed:true,categoryCounts:{text:1}}
  ]},compareFilter:'all',compareChangedOnly:false,visualSelectedPair:1};
- const c={state};vm.createContext(c);vm.runInContext(['historySearchMatches','pairMatchesFilter','visibleComparisonIndexes','changedReviewIndexes','changedReviewTarget'].map(extract).join('\n'),c);return c;
+ const c={state};vm.createContext(c);vm.runInContext(['historySearchMatches','matchesComparisonFilter','pairMatchesFilter','visibleComparisonIndexes','changedReviewIndexes','changedReviewTarget'].map(extract).join('\n'),c);return c;
 }
 test('search matches saved name, original note, filename, date and version, case-insensitively',()=>{
  const {historySearchMatches:match}=setup(),item={label:'Budget Review',message:'四半期 最終版',sourceFileName:'報告資料2026.pptx',createdAt:'2026-11-20',id:'abcdef'};
