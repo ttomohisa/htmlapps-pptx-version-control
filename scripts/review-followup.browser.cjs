@@ -218,8 +218,14 @@ async function report(page,file,locale){
   assert.match(notes.visible,/AFTER/);
   assert.doesNotMatch(notes.raw,/TEXT_ONLY|COMMON_SECRET|private-deck|165|UNCHANGED_SLIDE_PRIVATE/);
   await open();assert.equal(await n.isChecked(),false,'notes opt-in is per export');
-  await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await wait(page,()=>document.activeElement?.id==='reportOpenButton');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'reportOpenButton','focus returns to exporter');
+  await page.keyboard.press('Enter');await dialog.waitFor();
+  await page.locator('#reportCloseButton').click();
+  await dialog.waitFor({state:'hidden'});
+  await wait(page,()=>document.activeElement?.id==='reportOpenButton');
   // Cancel an open report on source replacement; never leave a previous working file exportable.
   await working(page,3);
   await page.locator('#workingCompareButton').click();

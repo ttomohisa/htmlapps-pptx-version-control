@@ -1790,6 +1790,9 @@ function openComparisonReport(){
   $('#reportIncludeNotes').checked=false;
   $('#reportFilename').value='pptx-changes';
   refreshReportDialog();
+  // WebKit may leave the page body focused after a pointer click. Give
+  // the native dialog a return target before it moves focus inside.
+  $('#reportOpenButton').focus({preventScroll:true});
   dialog.showModal();
 }
 function buildComparisonReportHtml(rows,category){

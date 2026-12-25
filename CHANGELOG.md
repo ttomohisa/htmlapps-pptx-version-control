@@ -8,6 +8,7 @@
 - Apply the same 600 MiB file-size limit when exporting and importing project backups. Show the required size if a backup exceeds the limit.
 - Open a read-only revenue comparison directly from the home screen, including offline, without creating a project.
 - Save a filtered HTML report from the sample. Formatting reports now include the previous and new slide background colors.
+- Return focus to the HTML export button when the report dialog closes, including after a pointer click in WebKit.
 
 ## 1.2.1 - 2026-12-17
 
