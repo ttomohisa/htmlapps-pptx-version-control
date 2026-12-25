@@ -1,5 +1,14 @@
 # PPTX Version Control — App Specification
 
+## v1.3.0 — Comparison and backup improvements
+
+- A slide changing from an inherited white background to a yellow solid fill appears as one changed slide under Formatting. The user can open Visual Compare before saving any byte-different PPTX.
+- The Numbers filter detects changes between full-width Japanese monetary amounts and percentages, displaying the original tokens. A width-only change to the same number is still available under Text.
+- Apply an inclusive 600 MiB limit to the encoded project backup on both export and import. Report its size and the limit before attempting an oversized write or import.
+- Place a single “Open sample” action next to the home PPTX picker. Put the local project list first when there is saved work. Show the selected slide title above the comparison and the original and revised values when there is one numeric substitution. On phones, place slide navigation alongside that title and keep the slide list and filters collapsed initially.
+- From Home, open a bundled two-version comparison on the changed revenue slide in one action. The demo runs offline, supports Japanese and English, and leaves the local list of projects intact.
+- Saving an HTML report from the sample follows the same filters and note opt-in as a project. A Formatting report includes the previous and new solid background colors.
+
 ## v1.2.1 — Review without losing your place
 
 - A successful save may prepare the parent comparison in the background. Only switch to Compare when no tab was expressly selected since the current PPTX was loaded. An explicit comparison takes precedence. Loading another source invalidates stale work, including its navigation and visual rendering.
@@ -72,7 +81,7 @@
 - Canonical background and matching artwork green: `#16624f`; background x/y radii exactly 25% of their respective dimensions.
 - Preserve artwork, padding, app behavior, and synchronized header/favicon/download/loader representations.
 
-Version: 1.2.1
+Version: 1.3.0
 
 ## Goal
 
@@ -649,4 +658,5 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 - Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Expanding or collapsing About and the license notices with Enter or Space keeps Help open. Clicking outside the dialog still closes it.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

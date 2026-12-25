@@ -37,6 +37,18 @@ const session={from:{filename:'Original source',_file:'Raw PPTX'},to:{label:'Pri
     pair(6,5,{}, {moved:true})
   ]};
 const pairs = rows => rows.map(r=>[r.before,r.after]);
+test('a slide background exports its colors without including unrelated text or notes',()=>{
+  const change={scope:'slide',changes:[
+    {kind:'backgroundColor',labelKey:'backgroundColor',original:'#FFFFFF',revised:'#FFE066'},
+    {labelKey:'notes',original:'Private text',revised:'Private note'}
+  ]};
+  const data={slidePairs:[pair(1,1,{formattingChanges:[change],notesChanges:[textDiff('A','B')]},
+    {categoryCounts:{formatting:1,notes:1}})]};
+  const rows=reportHelpers()(data,{category:'formatting'});
+  assert.deepEqual(rows[0].changes,[
+    {category:'formatting',kind:'values',label:'backgroundColor',before:'#FFFFFF',after:'#FFE066'}
+  ]);
+});
 test('exact category limits included slides and categories; no unselected metadata is serialized',()=>{
   const rows=reportHelpers()(session,{category:'number',includeNotes:true});
   assert.deepEqual(pairs(rows),[[1,1]]);

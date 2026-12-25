@@ -165,6 +165,14 @@ async function mobile(page,file){
 async function report(page,file,locale){
   await page.goto(appUrl(file));await working(page,1);await page.locator(save).click();await saved(page,1);
   await working(page,2);await page.locator(save).click();await saved(page,2);
+  for(const id of ['reviewSlidePicker','reviewFilters']){
+    const panel=page.locator('#'+id);
+    const toggle=panel.locator(':scope > summary');
+    await toggle.waitFor();
+    const expanded=await panel.evaluate(node=>node.open);
+    assert.equal(expanded,page.viewportSize().width>760,'comparison panel starts compact on phones');
+    if(!expanded)await toggle.click();
+  }
   await page.locator('#compareSlideList .compare-slide-row').first().waitFor();
   await page.locator('[data-compare-filter="number"]').click();
   assert.equal(await page.locator('#compareSlideList .compare-slide-row').count(),1,'number scope visible');
@@ -210,8 +218,14 @@ async function report(page,file,locale){
   assert.match(notes.visible,/AFTER/);
   assert.doesNotMatch(notes.raw,/TEXT_ONLY|COMMON_SECRET|private-deck|165|UNCHANGED_SLIDE_PRIVATE/);
   await open();assert.equal(await n.isChecked(),false,'notes opt-in is per export');
-  await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await wait(page,()=>document.activeElement?.id==='reportOpenButton');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'reportOpenButton','focus returns to exporter');
+  await page.keyboard.press('Enter');await dialog.waitFor();
+  await page.locator('#reportCloseButton').click();
+  await dialog.waitFor({state:'hidden'});
+  await wait(page,()=>document.activeElement?.id==='reportOpenButton');
   // Cancel an open report on source replacement; never leave a previous working file exportable.
   await working(page,3);
   await page.locator('#workingCompareButton').click();
@@ -222,6 +236,18 @@ async function report(page,file,locale){
   assert.equal(await dialog.isVisible(),false);
   await page.locator('#diffTab').click();
   assert.equal(await page.locator('#reportOpenButton').isVisible(),false);
+  if (page.viewportSize().width <= 760) {
+    // The phone panels opened above are shared by the real project and the sample.
+    const panels = page.locator('#reviewFilters, #reviewSlidePicker');
+    assert.deepEqual(await panels.evaluateAll(nodes => nodes.map(el => el.open)), [true, true]);
+    await page.locator('#projectTools > summary').click();
+    await page.locator('#newProjectButton').click();
+    await page.locator('#confirmDiscardWorkingButton').click();
+    await page.locator('#openSampleButton').click();
+    await page.locator('#sampleState #reviewDelta').waitFor();
+    assert.deepEqual(await panels.evaluateAll(nodes => nodes.map(el => el.open)), [false, false],
+      'the sample must start with compact filters and slide navigation after a project');
+  }
 }
 async function main(){
   const modes=selected==='all'?['tabs','mobile','report']:selected.split(',');

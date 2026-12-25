@@ -54,6 +54,7 @@ assert.equal(await page.locator('#dropZone .drop-title').isVisible(), width > cf
 if (width <= cfg.bp) {
   const [zone, button, head, title] = await Promise.all(['#dropZone','#dropZone .button','.app-header','#brandName'].map(s=>page.locator(s).boundingBox()));
   assert.ok(Math.abs(zone.width-button.width)<2, label + ': phone picker matches visible tap target');
+  assert.ok(Math.abs(zone.height-button.height)<2, label + ': phone picker has no empty drop target below the button');
   assert.ok(Math.abs(head.y+head.height/2-title.y-title.height/2)<2, label + ': centered header');
 }
 if (width === 320) await bounds(page.locator('#importProjectButton'), width, height, label + ': backup import visible on first screen');
@@ -139,7 +140,18 @@ await auditHeader(page, label);
 const body = page.locator('#helpDialog .dialog-body');
 const about = body.locator('.build-details');
 assert.equal(await about.locator(':scope > summary').innerText(), language === 'ja' ? 'アプリ情報' : 'About this app');
-await about.locator(':scope > summary').click();
+const aboutToggle = about.locator(':scope > summary');
+await aboutToggle.press('Enter');
+assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': Enter on About must not dismiss Help');
+const appLicense = about.locator('[data-bk-license] > summary');
+assert.equal(await appLicense.isVisible(), true, label + ': About opens from the keyboard');
+await appLicense.press('Space');
+assert.equal(await about.locator('[data-bk-license] pre').isVisible(), true, label + ': Space opens the license within Help');
+await appLicense.press('Space');
+assert.equal(await appLicense.isVisible(), true, label + ': Help stays open when collapsing the license');
+await aboutToggle.click();
+assert.equal(await about.evaluate(el => el.open), false, label + ': collapse About with a pointer');
+await aboutToggle.click();
 await about.locator('.license-details > summary').last().click();
 await body.evaluate(e=>{e.scrollTop=e.scrollHeight;});
 // The copy action follows the notices. Scroll the last license line itself into view.

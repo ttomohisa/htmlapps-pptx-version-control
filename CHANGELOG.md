@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 - 2026-12-25
+
+- Rework Home, the saved version list and the comparison workspace. The comparison leads with the slide title and single numeric change. Navigation and filters leave the slide unobstructed on phones.
+- Report slide background color changes under Formatting and allow visual review before saving whenever the PPTX bytes differ.
+- Recognize full-width Japanese amounts and percentages in the Numbers filter. The comparison displays the original spelling and units.
+- Apply the same 600 MiB file-size limit when exporting and importing project backups. Show the required size if a backup exceeds the limit.
+- Open a read-only revenue comparison directly from the home screen, including offline, without creating a project.
+- Save a filtered HTML report from the sample. Formatting reports now include the previous and new slide background colors.
+- Return focus to the HTML export button when the report dialog closes, including after a pointer click in WebKit.
+- Keep Help open while using Enter or Space to read About this app and its license notices.
+- Collapse filters and slide navigation when opening the phone sample after a project review.
+
 ## 1.2.1 - 2026-12-17
 
 - Keep the selected workspace tab when a background comparison finishes after a save. An explicit comparison takes precedence.
