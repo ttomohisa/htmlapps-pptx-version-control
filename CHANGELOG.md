@@ -97,6 +97,9 @@
 
 ## [Unreleased]
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ### Added
 - Add **Compare with latest** to older History rows, comparing the selected saved version with the active branch’s saved HEAD captured at click time without changing the working PPTX, checkout, branch or repository.
 

@@ -1,0 +1,35 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-LICENSE.txt",
+      "sha256": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · THIRD_PARTY_NOTICES.md",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-THIRD_PARTY_NOTICES.md",
+      "sha256": "b05f4526ec7cfe0ae73cc2be5b93ffc086170e40ba986ba3d9f21d88a66ebcc5"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · licenses/ECMA-text-copyright-notice.txt",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-licenses-ECMA-text-copyright-notice.txt",
+      "sha256": "8912b473a2d772797695abcd79b369e9e3d30c7209b7d7306a3b9769a3556425"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · licenses/mtx-decompressor-MPL-2.0.txt",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-licenses-mtx-decompressor-MPL-2.0.txt",
+      "sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
+    }
+  ],
+  "sources": [
+    {
+      "component": "@aiden0z/pptx-renderer 1.4.0",
+      "sha256": "3c10129958f16d8b2a97b9d3afc28600189ace99a01930dd53e8067d6b2662a3"
+    }
+  ]
+}

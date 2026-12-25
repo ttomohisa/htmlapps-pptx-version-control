@@ -251,3 +251,7 @@ Licensed under the [MIT License](LICENSE).
 ### Regression checks
 
 Node.js 22 or later is required for development regression checks (not for using the standalone app). After changing source, run `build-standalone.ps1` to refresh both HTML variants and `pptx-version-control.html`, then run `scripts/check-repository.ps1`. The check rejects stale committed root HTML before building and runs the dialog, comparison, renderer, and release-parity checks. Include the refreshed root HTML in the change.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

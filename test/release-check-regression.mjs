@@ -7,7 +7,10 @@ import assert from 'node:assert/strict';
 const root = new URL('../', import.meta.url);
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'pptx-version-parity-'));
 try {
-  for (const name of ['src/index.template.html', 'examples/sample-presentation.pptx', 'pptx-version-control.html', 'test/release-parity-regression.mjs']) {
+  const about = JSON.parse(fs.readFileSync(new URL('src/app-info.json', root), 'utf8'));
+  const inputs = ['LICENSE', 'app.config.json', 'src/app-info.json', 'scripts/expand-app-info.ps1',
+    ...(about.includeNotices ? ['THIRD_PARTY_NOTICES.md'] : []), ...about.bundled.map(item => item.file)];
+  for (const name of [...inputs, 'src/index.template.html', 'examples/sample-presentation.pptx', 'pptx-version-control.html', 'test/release-parity-regression.mjs']) {
     const destination = path.join(temporary, name);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(new URL(name, root), destination);
