@@ -668,3 +668,7 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Expanding or collapsing About and the license notices with Enter or Space keeps Help open. Clicking outside the dialog still closes it.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.3.2 — Interaction requirements
+
+The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.

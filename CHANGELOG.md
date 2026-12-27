@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 - 2026-12-27
+
+- The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.
+
 ## 1.3.1 - 2026-12-26
 
 - Save version history and restore .pptxvc backups in browsers that reject Blob storage. Existing projects and backup files remain compatible.

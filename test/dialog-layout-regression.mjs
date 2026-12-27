@@ -53,7 +53,8 @@ test(`${target}: next-action panel uses a flat neutral surface`, () => {
 test(`${target}: Hero has only one visible explanatory paragraph, with accessible heading`, () => {
   const intro = html.match(/<section class="page-intro" id="pageIntro">([\s\S]*?)<div class="local-badge">/)?.[1];
   assert.ok(intro, 'Hero section should exist');
-  assert.ok(intro.includes('<h1 class="sr-only">PPTX Version Control</h1>'), 'Heading is accessible but not visible');
+  assert.ok(html.includes('<h1 class="brand-name"><span id="brandName">PPTX Version Control</span></h1>'), 'Brand remains a heading after opening a presentation');
+  assert.ok(intro.includes('<h2 class="sr-only">PPTX Version Control</h2>'));
   assert.ok(intro.includes('data-i18n="lead">PowerPointの履歴を保存し、スライドごとに比較できます。'));
   assert.ok(!intro.includes('data-i18n="introTitle"'), 'Old headline should not appear');
   assert.ok(html.includes("lead:'Save PowerPoint versions and compare changes slide by slide."));
