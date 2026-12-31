@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3 - 2026-12-31
+
+- Match the left and right slides to their labels in Split. Move the divider by dragging or using arrow keys, Home and End.
+- Show change markers for placeholders that inherit their position, including the sample revenue comparison.
+- Distinguish a saved merge that needs to be reopened from a failed save. Wait for IndexedDB transactions to complete when reading project records.
+- Check the 600 MiB size limit for newly selected PPTX files before reading them. Keep the current presentation open when a file is too large.
+
 ## 1.3.2 - 2026-12-27
 
 - The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.
@@ -13,6 +20,7 @@
 
 ## 1.3.0 - 2026-12-25
 
+- Show the version and license in the desktop footer. Include offline app details, source and licenses in Help, with a manual fallback for copying version information.
 - Rework Home, the saved version list and the comparison workspace. The comparison leads with the slide title and single numeric change. Navigation and filters leave the slide unobstructed on phones.
 - Report slide background color changes under Formatting and allow visual review before saving whenever the PPTX bytes differ.
 - Recognize full-width Japanese amounts and percentages in the Numbers filter. The comparison displays the original spelling and units.
@@ -108,25 +116,11 @@
 - Normalize icon brand color and exact 25% background corner radii without changing artwork.
 - Rebuild matching header, favicon, download alias, and self-extract representations.
 
-## [Unreleased]
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
-
-### Added
-- Add **Compare with latest** to older History rows, comparing the selected saved version with the active branch’s saved HEAD captured at click time without changing the working PPTX, checkout, branch or repository.
-
-
-### Fixed
-- Own parent, arbitrary-pair and working comparisons by request and project/source context, suppressing stale sessions, errors and finalizers after project, branch or source changes.
-- Ignore repeated working-comparison triggers and retain the disabled comparison control until the current request finishes; current failures remain retryable.
-- Add actual-source comparison ownership and History-shortcut boundary regressions to repository validation.
-- Keep history details owned by the latest request so delayed reads cannot replace a newer selection or reopen a dismissed dialog.
-- Capture the version display name on Save, prevent duplicate pending saves, and keep late save results out of newer dialogs or changed project/source contexts.
-- Add deterministic dialog boundary regressions, include existing comparison/renderer regressions in repository checks, and keep the root standalone HTML synchronized with the default build.
-
 ## [1.1.3] - 2026-10-07
 
+- Add **Compare with latest** to older History rows. Compare with the saved branch HEAD captured at click time while preserving the working file and checkout.
+- Ignore duplicate requests and stale results when changing comparisons, versions, projects or branches. Keep failed saves retryable and prevent delayed reads or writes from overwriting another version’s details.
+- Add comparison and dialog regression checks and verify that the standalone download matches the build.
 - Normalize the language switch to EN / JA and describe the target language in localized accessible names and tooltips.
 - Preserve localized Help labels, privacy wording, and header layout; document the language controls in Help.
 - Add source, readable, root-alias, and self-extract header regressions for repeated switching and saved language restoration.

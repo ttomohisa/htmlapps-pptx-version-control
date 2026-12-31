@@ -221,6 +221,34 @@ test('repository writes only resolve after transaction completion', () => {
   assert.doesNotMatch(code, /req\.onsuccess=\(\)=>resolve/);
 });
 
+test('project index reads wait for completion and reject a late abort', async () => {
+  for (const abort of [false, true]) {
+    const rows = [{ projectId: 'p' }], req = { result: rows };
+    const tx = { objectStore: store => {
+      assert.equal(store, 'refs');
+      return { index: key => {
+        assert.equal(key, 'projectId');
+        return { getAll: id => { assert.equal(id, 'p'); return req; } };
+      } };
+    } };
+    const c = vm.createContext({ openRepoDb: async () => ({ transaction: () => tx }) });
+    vm.runInContext([getLine('async function repoRequest('), getLine('async function repoGetByProject(')].join('\n'), c);
+    let resolved = false;
+    const read = c.repoGetByProject('refs', 'p').then(value => { resolved = true; return value; });
+    await new Promise(setImmediate);
+    req.onsuccess();
+    await new Promise(setImmediate);
+    assert.equal(resolved, false);
+    if (abort) {
+      tx.onabort();
+      await assert.rejects(read, /aborted/);
+    } else {
+      tx.oncomplete();
+      assert.equal(await read, rows);
+    }
+  }
+});
+
 test('materializer uses safe single-run text transfer for independently edited text and styles', () => {
   assert.match(getLine('function mergeSingleRunText('), /ta\[0\]\.textContent=tb\[0\]\.textContent/);
   const materializer = between('async function materializeMixedSlide(', 'async function ensureContentTypes(');
@@ -324,7 +352,7 @@ test('stale merge is rejected before any IndexedDB write', async () => {
     repoWrite:async()=>{writes++},
     resetMergeResolverState:()=>{},renderMerge:()=>{rendered++},
     AppToast:{show:x=>{notification=x.message}},console});
-  vm.runInContext(getLine('async function performSelectedMerge(')+'\nthis.perform=performSelectedMerge;',ctx);
+  vm.runInContext(between('async function performSelectedMerge(', 'function requestDeleteProject(')+'\nthis.perform=performSelectedMerge;',ctx);
   await ctx.perform();
   assert.equal(writes,0);
   assert.equal(state.mergeAnalysis,null);
@@ -332,6 +360,66 @@ test('stale merge is rejected before any IndexedDB write', async () => {
   assert.equal(notification,'mergeStale');
   assert.equal(rendered,1);
 });
+
+for (const failure of ['write', 'refresh', 'render', null]) {
+  test('merge distinguishes commit from refresh failure: ' + (failure || 'success'), async () => {
+    const preview = {file: {name: 'result.pptx'}, model: {sourceSha256: 'hash', fingerprint: 'fp'}};
+    const analysis = {projectId: 'p', targetRef: 'refs/heads/main', sourceRef: 'refs/heads/feature',
+      baseCommit: {id: 'base'}, oursCommit: {id: 'ours'}, theirsCommit: {id: 'theirs'}, preview};
+    const state = {project: {id: 'p', versionCount: 3}, currentBranch: 'main', currentBranchRef: analysis.targetRef, mergeAnalysis: analysis};
+    const notifications = [], writes = [], opened = [], loads = [];
+    const noop = () => {};
+    const c = vm.createContext({
+      state, $: () => ({}), t: key => key, setStatus: noop, branchShortName: ref => ref,
+      mergeAnalysisIsCurrent: async () => true, sha256Text: async () => 'merged',
+      makeObjectRecord: async kind => ({id: kind}), semanticSnapshot: x => x, stableStringify: JSON.stringify,
+      repoWrite: async records => {
+        if (failure === 'write') throw new Error('aborted');
+        writes.push(records);
+      },
+      refreshBranchState: async () => { if (failure === 'refresh') throw new Error('cannot read'); },
+      loadProjectHistory: async () => [writes[0].commit], computeProjectStats: noop, refreshLocalProjects: noop,
+      resetMergeResolverState: noop, renderMerge: noop,
+      loadFile: async (file, options) => {
+        loads.push([file, options.preparedModel]);
+        if (failure === 'render') throw new Error('view failed');
+        return true;
+      },
+      startNewProject: async () => { state.project = null; state.phase = 'empty'; },
+      openProject: id => opened.push(id), AppToast: {show: note => notifications.push(note)}
+    });
+    vm.runInContext(between('async function performSelectedMerge(', 'function requestDeleteProject('), c);
+    await c.performSelectedMerge();
+    assert.equal(state.busy, false);
+    assert.equal(notifications.length, 1);
+    const [note] = notifications;
+    if (failure === 'write') {
+      assert.equal(note.message, 'mergeFailed');
+      assert.equal(state.mergeAnalysis, analysis, 'an aborted save can be retried');
+      assert.equal(state.project.versionCount, 3);
+      assert.deepEqual(writes, []);
+      return;
+    }
+    assert.equal(state.mergeAnalysis, null);
+    assert.deepEqual(Array.from(writes[0].commit.parents), ['ours','theirs']);
+    assert.equal(writes[0].refs[1].commitId, 'merged');
+    if (failure) {
+      assert.equal(note.message, 'mergeSavedReopen');
+      assert.equal(state.project, null, 'the stale workspace cannot be used');
+      note.onAction();
+      assert.deepEqual(opened, ['p']);
+      state.phase = 'project';
+      note.onAction();
+      assert.deepEqual(opened, ['p'], 'recovery cannot replace a newly opened presentation');
+    } else {
+      assert.equal(note.message, 'mergeCompleted');
+      assert.equal(state.project.versionCount, 4);
+      assert.deepEqual(loads, [[preview.file, preview.model]]);
+    }
+    await c.performSelectedMerge();
+    assert.equal(writes.length, 1, 'a completed merge cannot be repeated');
+  });
+}
 
 test('package-only shape effects are included in ancillary comparison', () => {
   const code=getLine('async function slideAncillarySignature(');

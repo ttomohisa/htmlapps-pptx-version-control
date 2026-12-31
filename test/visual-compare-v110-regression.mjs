@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
 
 const config = JSON.parse(fs.readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 const source = fs.readFileSync(new URL('../src/index.template.html', import.meta.url), 'utf8');
@@ -21,7 +23,8 @@ for (const needle of [
   "function renderVisualCompare()",
   "function renderMarkerLayer(root,pair,side)",
   "function focusVisualMarker(id)",
-  "to.style.clipPath=`inset(0 ${100-state.visualSplit}% 0 0)`",
+  'id="visualSplitHandle" role="slider"',
+  'data-i18n-aria-label="visualSplitPosition"',
   "matchMedia('(prefers-reduced-motion: reduce)').matches",
   "if(marker.category==='notes'||(state.compareFilter!=='all'&&marker.category!==state.compareFilter))continue",
   "state.visualBlinkTimer=setInterval",
@@ -39,3 +42,20 @@ const builtConfig = JSON.parse(built.match(/^const APP_CONFIG=(.+);$/m)[1]);
 if (builtConfig.version !== config.version || !built.includes("$('#buildVersion').textContent=APP_CONFIG.version")) throw new Error('Help version does not match app.config.json');
 if (built.includes('__APP_CONFIG_JSON__') || built.includes('__BUILD_MANIFEST_JSON__') || built.includes('__EMBEDDED_ASSET_BUNDLE_JSON__') || built.includes('__APP_ICON_DATA_URI__')) throw new Error('build placeholders remain');
 console.log('ok: v1.1.0 Visual Compare controls, modes, marker linkage, mobile CSS, translations, and CSP');
+
+// The bundled renderer gives placeholder bounds in pixels after layout/master
+// inheritance. Invalid or ambiguous shapes must not produce guessed boxes.
+const ctx = vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('function renderedPlaceholderBoxes('), source.indexOf('async function renderVisualPair(')), ctx);
+const node = {id:'1', placeholder:{idx:1}, position:{x:50,y:40}, size:{w:700,h:200}};
+const objects = [1,2,3,4,5,6].map(id => ({sourceId:String(id),stableId:'shape-'+id,geometry:null}));
+objects[1].geometry = {x:0,y:0,width:100,height:100};
+const slide = {index:2,slideSize:{width:8000000,height:4000000},objects};
+const nodes = [node,{...node,id:'2'},{...node,id:'3',hidden:true},{...node,id:'4',size:{w:0,h:75}},
+  {...node,id:'5'},{...node,id:'5'},{...node,id:'6',placeholder:null}];
+const boxes = ctx.renderedPlaceholderBoxes({width:800,height:400,slides:[null,{nodes}]},slide);
+assert.deepEqual([...boxes.keys()],['shape-1']);
+assert.deepEqual({...boxes.get('shape-1')},{x:500000,y:400000,width:7000000,height:2000000});
+assert.equal(objects[0].geometry,null,'inheritance is for rendering only');
+const ambiguous = {...slide, objects: [objects[0], {...objects[1], stableId: objects[0].stableId}]};
+assert.equal(ctx.renderedPlaceholderBoxes({width:800,height:400,slides:[null,{nodes}]},ambiguous).size,0);

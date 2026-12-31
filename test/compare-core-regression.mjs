@@ -70,6 +70,14 @@ if (!shiftedInsertion.rows.some(row => row.original?.title.includes('Closing') &
 
 const textResult = run('text and number', snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,200', fingerprint: 'a' })])]), snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,450', fingerprint: 'b' })])]), { text: 1, number: 1 });
 
+const movedAmount = run('moved number',
+  snapshot([slide('s1', 1, [object('o1', {text:'Total 145', x:0, fingerprint:'a'})])]),
+  snapshot([slide('s1', 1, [object('o1', {text:'Total 165', x:50000, fingerprint:'b'})])]),
+  { number: 1, layout: 1 });
+const numberMarker = context.buildComparisonSlidePair(movedAmount.rows[0]).markers.find(marker => marker.category === 'number');
+assert.equal(numberMarker.original.x, 0);
+assert.equal(numberMarker.revised.x, 50000);
+
 const budget = text => snapshot([slide('budget', 1, [object('amount', { text })])]);
 const budgetDiff = run('full-width Japanese budget', budget('予算 １００万円'), budget('予算 １５０万円'), { changedSlides: 1, text: 1, number: 1 });
 const [amount] = budgetDiff.rows[0].semantic.numberChanges;
