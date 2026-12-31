@@ -1162,7 +1162,14 @@ async function repoWrite(records){
 }
 function objectBlob(payload,mime='application/octet-stream'){if(payload instanceof Blob)return payload;if(typeof payload==='string')return new Blob([payload],{type:mime});if(payload instanceof Uint8Array)return new Blob([payload],{type:mime});if(payload instanceof ArrayBuffer)return new Blob([payload],{type:mime});return new Blob([JSON.stringify(payload)],{type:mime})}
 async function makeObjectRecord(kind,payload,mime='application/octet-stream',knownId=''){const blob=objectBlob(payload,mime),id=knownId||await sha256Bytes(new Uint8Array(await blob.arrayBuffer()));return{id,kind,mime:blob.type||mime,size:blob.size,createdAt:new Date().toISOString(),data:blob}}
-async function getJsonObject(id){const obj=await repoGet('objects',id);if(!obj)throw new Error(`Missing object ${id}`);return JSON.parse(await obj.data.text())}
+async function getJsonObject(id){
+  const obj=await repoRequest('objects','readonly',store=>store.get(id));
+  if(!obj)throw new Error(`Missing object ${id}`);
+  // WebKit may cancel a temporary Blob read during reload. Stored bytes are
+  // already in memory, so decode them directly without copying them into a Blob.
+  const json=obj.data instanceof ArrayBuffer?utf8.decode(obj.data):await obj.data.text();
+  return JSON.parse(json);
+}
 function semanticSnapshot(m){return{schemaVersion:m.schemaVersion,fingerprint:m.fingerprint,slideSize:m.slideSize,slideCount:m.slideCount,objectCount:m.objectCount,textElementCount:m.textElementCount,mediaCount:m.mediaCount,notesCount:m.notesCount,slides:m.slides.map(slide=>({index:slide.index,stableId:slide.stableId,sourceId:slide.sourceId||'',path:slide.path||'',title:slide.title,notesText:slide.notesText,backgroundColor:slide.backgroundColor??null,notesPath:slide.notesPath||'',slideSize:slide.slideSize,themeFingerprint:slide.themeFingerprint,canonicalXmlSha256:slide.canonicalXmlSha256||'',rawSha256:slide.rawSha256||'',fingerprint:slide.fingerprint,objects:slide.objects.map(o=>({stableId:o.stableId,sourceId:o.sourceId||'',name:o.name||'',type:o.type,placeholder:o.placeholder,text:o.text,geometry:o.geometry,formatting:o.formatting,textLayout:o.textLayout,resource:o.resource?{kind:o.resource.kind,sha256:o.resource.sha256,size:o.resource.size}:null,shapePreset:o.shapePreset,isTextBox:o.isTextBox,hyperlinks:o.hyperlinks||[],fingerprint:o.fingerprint}))}))}}
 async function getHeadRef(projectId){const refName=await getActiveBranchRefName(projectId);return getBranchRef(projectId,refName)}
 async function loadProjectHistory(projectId,refName=''){const target=refName||await getActiveBranchRefName(projectId),ref=await getBranchRef(projectId,target);if(!ref?.commitId)return[];const out=[],seen=new Set();let id=ref.commitId;while(id&&!seen.has(id)){seen.add(id);const c=await repoGet('commits',id);if(!c)break;out.push(c);id=c.parents?.[0]||''}return out}

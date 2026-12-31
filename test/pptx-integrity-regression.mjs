@@ -249,6 +249,27 @@ test('project index reads wait for completion and reject a late abort', async ()
   }
 });
 
+test('history metadata loads from stored bytes or Blobs without a temporary Blob read', async () => {
+  const json = JSON.stringify({title:'売上の比較', value:165});
+  const records = new Map([
+    ['bytes', {data:new TextEncoder().encode(json).buffer}],
+    ['blob', {data:new Blob([json], {type:'application/json'})}],
+    ['invalid', {data:new Uint8Array([123]).buffer}]
+  ]);
+  const c = vm.createContext({
+    ArrayBuffer, utf8:new TextDecoder(),
+    repoRequest: async (store, mode, action) => {
+      assert.equal(store, 'objects');
+      assert.equal(mode, 'readonly');
+      return action(records);
+    }
+  });
+  vm.runInContext(between('async function getJsonObject(', 'function semanticSnapshot('), c);
+  for (const id of ['bytes','blob']) assert.deepEqual({...await c.getJsonObject(id)}, JSON.parse(json));
+  await assert.rejects(c.getJsonObject('missing'), /Missing object/);
+  await assert.rejects(c.getJsonObject('invalid'), {name:'SyntaxError'});
+});
+
 test('materializer uses safe single-run text transfer for independently edited text and styles', () => {
   assert.match(getLine('function mergeSingleRunText('), /ta\[0\]\.textContent=tb\[0\]\.textContent/);
   const materializer = between('async function materializeMixedSlide(', 'async function ensureContentTypes(');
