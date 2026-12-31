@@ -66,7 +66,7 @@ function setup() {
     compareToBranchRef: 'refs/heads/topic',
     compareFromId: 'main-a',
     compareToId: 'topic-b',
-    compareControlEpoch: 0,
+    compareControlEpoch: 0, comparePickerRequests: {from:null, to:null},
     diffLoading: false
   };
   const c = {
@@ -85,10 +85,50 @@ function setup() {
   };
   vm.createContext(c);
   vm.runInContext(['compareVersionLabel', 'compareHistoryForBranch',
-    'populateCompareVersionSelect', 'renderCompareControls',
+    'renderCompareControls',
     'swapCompareSides', 'updateCompareButtonState'].map(functionLine).join('\n'), c);
+  const pickerStart = source.indexOf('async function populateCompareVersionSelect(');
+  vm.runInContext(source.slice(pickerStart, source.indexOf('function renderCompareControls(', pickerStart)), c);
   return { c, $, calls, state, setGate: x => { gate = x; }, setWorking: v => { working = v; } };
 }
+
+test('selecting From during a To branch change keeps the incoming history and enables Compare', async () => {
+  const { c, $, state, setGate } = setup();
+  state.compareToBranchRef = state.currentBranchRef;
+  state.compareToId = 'main-b';
+  await c.renderCompareControls();
+  const gate = deferred();
+  setGate(gate);
+  state.compareControlEpoch++;
+  state.compareToBranchRef = 'refs/heads/topic';
+  const incoming = c.populateCompareVersionSelect('to', state.compareToBranchRef, '');
+  assert.equal($('#compareToSelect').options.length, 0, 'do not offer versions from the previous branch');
+  assert.equal($('#compareToSelect').disabled, true);
+  assert.equal($('#compareVersionsButton').disabled, true);
+  setGate(null);
+  state.compareControlEpoch++;
+  await c.populateCompareVersionSelect('from', state.currentBranchRef, 'main-b');
+  gate.resolve();
+  await incoming;
+  assert.equal($('#compareFromSelect').value, 'main-b');
+  assert.equal($('#compareToSelect').value, 'topic-b');
+  assert.equal($('#compareToSelect').disabled, false);
+  assert.equal($('#compareVersionsButton').disabled, false);
+});
+
+test('a superseded read cannot restore an older branch on the same side', async () => {
+  const { c, $, state, setGate } = setup();
+  await c.renderCompareControls();
+  const gate = deferred();
+  setGate(gate);
+  const stale = c.populateCompareVersionSelect('to', state.currentBranchRef, 'main-b');
+  setGate(null);
+  await c.populateCompareVersionSelect('to', 'refs/heads/topic', 'topic-a');
+  gate.resolve();
+  await stale;
+  assert.equal($('#compareToSelect').value, 'topic-a');
+  assert.equal(state.compareToId, 'topic-a');
+});
 
 test('swap waits for branch history and compares the reversed exact versions', async () => {
   const { c, $, calls, state, setGate } = setup();

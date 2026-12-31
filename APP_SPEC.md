@@ -5,6 +5,7 @@ Version: 1.3.3
 ## v1.3.3 — Visual comparison and save feedback
 
 - In Split, show the From slide on the left and the To slide on the right, matching their labels. Moving the divider right shows more of From. Clip the layers without scaling the slides.
+- Refresh the two version pickers independently. When a comparison branch changes, remove its previous versions immediately and keep Compare disabled until both sides have valid, distinct selections.
 - Provide a localized, focusable slider with an initial position of 50%. Drag or use arrow keys to move it. Home and End select the existing 5% and 95% limits. Keep the reported value synchronized with the divider.
 - Show markers for text and number changes in the sample and in presentations that inherit placeholder positions. When a shape lacks explicit geometry, use the corresponding rendered placeholder on that side only. Do not change semantic fingerprints, saved snapshots or merge decisions.
 - Report a merge as saved once its IndexedDB transaction completes. Reuse the verified preview. If the workspace cannot refresh, direct the user to reopen the project without offering to repeat the saved merge. An aborted write remains retryable. Wait for transaction completion on project index reads as well.

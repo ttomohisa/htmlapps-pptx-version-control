@@ -35,7 +35,8 @@ async function main(){
     await page.locator('#diffTab').click();
     await page.waitForFunction(()=>document.querySelector('#compareFromSelect')?.options.length>=2);
     await page.locator('#compareToBranchSelect').selectOption('refs/heads/audit-incoming');
-    await page.waitForFunction(()=>document.querySelector('#compareToSelect')?.options.length===2);
+    // Both fixture branches contain two versions. Verify the actual incoming head.
+    await page.waitForFunction(()=>document.querySelector('#compareToSelect')?.options[0]?.textContent.includes('Incoming synthetic version'));
     await page.locator('#compareFromSelect').selectOption({index:0});
     await page.locator('#compareToSelect').selectOption({index:0});
     await page.waitForFunction(()=>{const a=document.querySelector('#compareFromSelect')?.value,b=document.querySelector('#compareToSelect')?.value;return a&&b&&a!==b&&!document.querySelector('#compareVersionsButton').disabled});
