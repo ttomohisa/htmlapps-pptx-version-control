@@ -35,6 +35,10 @@ async function checkSavedMergeRecovery(page) {
   await page.locator('#newProjectButton').click();
   await page.locator('#projectImportInput').setInputFiles('test/fixtures/merge-lineage.pptxvc');
   await page.locator('#projectState').waitFor();
+  // Relationship parts in this fixture begin with a UTF-8 BOM. WebKit must
+  // render the slide itself, even when the semantic text is already available.
+  await page.locator('#previewTab').click();
+  await page.waitForFunction(() => document.querySelector('#previewHost').textContent.includes('Release target: 12 items'));
   await page.locator('#mergeTab').click();
   await page.locator('#analyzeMergeButton').click();
   await page.locator('#openConflictResolverButton').click();

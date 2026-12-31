@@ -1432,7 +1432,40 @@ async function loadRendererModule(){if(state.rendererModule)return state.rendere
 function disposeRendererPrepared(prepared){if(!prepared)return;for(const value of prepared.mediaUrlCache?.values?.()||[]){if(typeof value==='string'&&value.startsWith('blob:'))try{URL.revokeObjectURL(value)}catch{}}prepared.mediaUrlCache?.clear?.();prepared.disposed=true}
 function activeRendererPreparedKeys(){const keys=new Set();for(const entry of state.rendererPairHandles.values())for(const key of entry.preparedKeys||[])if(key)keys.add(key);return keys}
 function trimRendererPresentationCache(){while(state.rendererPresentationCache.size>RENDERER_PRESENTATION_CACHE_LIMIT){const active=activeRendererPreparedKeys();let oldestKey='',oldest=Infinity;for(const [key,item] of state.rendererPresentationCache){if(active.has(key))continue;if((item.lastUsed||0)<oldest){oldest=item.lastUsed||0;oldestKey=key}}if(!oldestKey)break;const item=state.rendererPresentationCache.get(oldestKey);state.rendererPresentationCache.delete(oldestKey);disposeRendererPrepared(item)}}
-async function prepareRendererInput(input){if(!input||input.kind==='empty')return null;const key=comparisonRendererCacheKey(input,'presentation',RENDERER_FOUNDATION_VERSION),cached=state.rendererPresentationCache.get(key);if(cached&&!cached.disposed){cached.lastUsed=Date.now();return cached}const [module,pkg]=await Promise.all([loadRendererModule(),packageForComparisonInput(input)]);if(!module||!pkg?.blob)return null;const buffer=await pkg.blob.arrayBuffer();try{const files=await module.parseZip(buffer,module.RECOMMENDED_ZIP_LIMITS),presentation=module.buildPresentation(files),prepared={key,inputKey:comparisonInputCacheKey(input),filename:pkg.filename||input.filename||'',sourceSha256:pkg.sourceSha256||input.sourceSha256||'',rendererVersion:RENDERER_FOUNDATION_VERSION,presentation,module,mediaUrlCache:new Map(),slideCount:presentation.slides?.length||0,lastUsed:Date.now(),disposed:false};state.rendererPresentationCache.set(key,prepared);trimRendererPresentationCache();return prepared}catch(error){console.warn('High-fidelity render preparation failed',error);return null}}
+// parseZip may leave a UTF-8 BOM in decoded XML. WebKit then rejects the XML
+// declaration. Only touch renderer strings, never the archive or binary media.
+function stripRendererXmlBom(files){
+  const hasBom=value=>typeof value==='string'&&value.startsWith('\uFEFF');
+  for(const [name,part] of Object.entries(files)){
+    if(hasBom(part))files[name]=part.slice(1);
+    else if(part instanceof Map){
+      for(const [path,xml] of part)if(hasBom(xml))part.set(path,xml.slice(1));
+    }
+  }
+}
+async function prepareRendererInput(input){
+  if(!input||input.kind==='empty')return null;
+  const key=comparisonRendererCacheKey(input,'presentation',RENDERER_FOUNDATION_VERSION),cached=state.rendererPresentationCache.get(key);
+  if(cached&&!cached.disposed){cached.lastUsed=Date.now();return cached}
+  const [module,pkg]=await Promise.all([loadRendererModule(),packageForComparisonInput(input)]);
+  if(!module||!pkg?.blob)return null;
+  const buffer=await pkg.blob.arrayBuffer();
+  try{
+    const files=await module.parseZip(buffer,module.RECOMMENDED_ZIP_LIMITS);
+    stripRendererXmlBom(files);
+    const presentation=module.buildPresentation(files),prepared={
+      key,inputKey:comparisonInputCacheKey(input),filename:pkg.filename||input.filename||'',
+      sourceSha256:pkg.sourceSha256||input.sourceSha256||'',rendererVersion:RENDERER_FOUNDATION_VERSION,
+      presentation,module,mediaUrlCache:new Map(),slideCount:presentation.slides?.length||0,lastUsed:Date.now(),disposed:false
+    };
+    state.rendererPresentationCache.set(key,prepared);
+    trimRendererPresentationCache();
+    return prepared
+  }catch(error){
+    console.warn('High-fidelity render preparation failed',error);
+    return null
+  }
+}
 async function prepareRendererSession(session){if(!session)throw new Error('Comparison session missing');const [from,to]=await Promise.all([prepareRendererInput(session.from),prepareRendererInput(session.to)]);return{sessionId:session.id,from,to,rendererVersion:RENDERER_FOUNDATION_VERSION}}
 function rendererSlideNumber(slideOrIndex){if(typeof slideOrIndex==='number')return Math.max(1,Math.floor(slideOrIndex));const n=Number(slideOrIndex?.index);return Number.isFinite(n)&&n>0?Math.floor(n):1}
 function renderPreparedSlide(prepared,slideOrIndex,{onNodeError=null,pdfjs=false}={}){if(!prepared||prepared.disposed)throw new Error('Renderer presentation is not prepared');const slideNumber=rendererSlideNumber(slideOrIndex),slide=prepared.presentation.slides?.[slideNumber-1];if(!slide)throw new Error(`Renderer slide not found: ${slideNumber}`);const handle=prepared.module.renderSlide(prepared.presentation,slide,{mediaUrlCache:prepared.mediaUrlCache,pdfjs,externalMedia:'block',onNodeError:onNodeError||((nodeId,error)=>console.warn('PPTX render node',nodeId,error))});state.rendererHandles.add(handle);const originalDispose=handle.dispose?.bind(handle);if(originalDispose)handle.dispose=()=>{state.rendererHandles.delete(handle);originalDispose()};prepared.lastUsed=Date.now();return handle}

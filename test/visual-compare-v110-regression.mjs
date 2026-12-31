@@ -59,3 +59,18 @@ assert.deepEqual({...boxes.get('shape-1')},{x:500000,y:400000,width:7000000,heig
 assert.equal(objects[0].geometry,null,'inheritance is for rendering only');
 const ambiguous = {...slide, objects: [objects[0], {...objects[1], stableId: objects[0].stableId}]};
 assert.equal(ctx.renderedPlaceholderBoxes({width:800,height:400,slides:[null,{nodes}]},ambiguous).size,0);
+
+const media = new Uint8Array([0xef, 0xbb, 0xbf, 0x00]);
+const xml = '<?xml version="1.0"?><t>keep\uFEFFthis</t>';
+const parts = {
+  presentationRels:'\uFEFF'+xml,
+  slideRels:new Map([['slide1', '\uFEFF'+xml], ['slide2', xml]]),
+  media:new Map([['image',media]])
+};
+const renderer = vm.createContext({Map});
+vm.runInContext(source.slice(source.indexOf('function stripRendererXmlBom('),source.indexOf('async function prepareRendererInput(')),renderer);
+renderer.stripRendererXmlBom(parts);
+assert.equal(parts.presentationRels,xml);
+assert.deepEqual([...parts.slideRels.values()],[xml,xml]);
+assert.equal(parts.media.get('image'),media);
+assert.deepEqual([...media],[0xef,0xbb,0xbf,0]);

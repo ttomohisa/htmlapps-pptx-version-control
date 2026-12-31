@@ -5,6 +5,7 @@
 - Match the left and right slides to their labels in Split. Move the divider by dragging or using arrow keys, Home and End.
 - Keep the two version lists in sync with their branches when changing both sides of a comparison in quick succession.
 - Show change markers for placeholders that inherit their position, including the sample revenue comparison.
+- Restore slide previews and visual comparisons in WebKit for PPTX files whose XML parts begin with a UTF-8 byte order mark.
 - Distinguish a saved merge that needs to be reopened from a failed save. Wait for IndexedDB transactions to complete when reading project records.
 - Avoid a WebKit read error when reloading during an automatic comparison after saving a version.
 - Check the 600 MiB size limit for newly selected PPTX files before reading them. Keep the current presentation open when a file is too large.
