@@ -1,5 +1,22 @@
 # PPTX Version Control — App Specification
 
+Version: 1.3.3
+
+## v1.3.3 — Visual comparison and save feedback
+
+- In Split, show the From slide on the left and the To slide on the right, matching their labels. Moving the divider right shows more of From. Clip the layers without scaling the slides.
+- Refresh the two version pickers independently. When a comparison branch changes, remove its previous versions immediately and keep Compare disabled until both sides have valid, distinct selections.
+- Provide a localized, focusable slider with an initial position of 50%. Drag or use arrow keys to move it. Home and End select the existing 5% and 95% limits. Keep the reported value synchronized with the divider.
+- Show markers for text and number changes in the sample and in presentations that inherit placeholder positions. When a shape lacks explicit geometry, use the corresponding rendered placeholder on that side only. Do not change semantic fingerprints, saved snapshots or merge decisions.
+- Accept a leading UTF-8 byte order mark in the XML parts passed to the preview and comparison renderer. Keep the original PPTX and binary assets unchanged.
+- Report a merge as saved once its IndexedDB transaction completes. Reuse the verified preview. If the workspace cannot refresh, direct the user to reopen the project without offering to repeat the saved merge. An aborted write remains retryable. Wait for transaction completion on project index reads as well.
+- Decode stored metadata directly and reuse the same saved PPTX bytes for ZIP validation and rendering. Avoid temporary Blob reads that WebKit may cancel during reload. Keep existing Blob records readable.
+- Check the on-disk size of newly selected or dropped PPTX files before reading bytes or replacing the working file. Accept up to and including 600 MiB. Keep existing local history accessible. The separate 600 MiB limit for encoded project backups still applies.
+
+## v1.3.2 — Interaction requirements
+
+The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.
+
 ## v1.3.1 — Local history on browsers that reject Blob storage
 
 - Save versions, merge results and imported backups in a single IndexedDB transaction per attempt. If the database rejects a Blob, wait for rollback and retry once using the original bytes. Preserve the existing database, object IDs, MIME types and .pptxvc format.
@@ -88,8 +105,6 @@
 
 - Canonical background and matching artwork green: `#16624f`; background x/y radii exactly 25% of their respective dimensions.
 - Preserve artwork, padding, app behavior, and synchronized header/favicon/download/loader representations.
-
-Version: 1.3.0
 
 ## Goal
 
@@ -488,7 +503,7 @@ The selected slide pair can be reviewed with:
 
 - **Side by side** — both slides use the same slide geometry; narrow screens may stack them vertically.
 - **Overlay** — both slides occupy the same stage and the user may choose which side is on top.
-- **Split** — the revised layer is clipped by an on-stage draggable boundary; neither slide is resized by the split position.
+- **Split** — a draggable, keyboard-accessible divider keeps From on the left and To on the right without resizing either slide.
 - **Blink** — alternates the two rendered versions, with an explicit pause / resume action. Automatic blinking must not start when `prefers-reduced-motion: reduce` is active.
 
 Added / Removed slide pairs keep one explicit missing side rather than failing the visual renderer. Renderer failure must leave Semantic Diff usable.
@@ -588,6 +603,7 @@ The semantic-model step must not modify the stored OOXML package. The exported p
 
 ## Safety limits
 
+- Maximum new PPTX input size: 600 MiB before decompression
 - Maximum ZIP entries: 20,000
 - Maximum total declared uncompressed size: 2 GiB
 - Maximum XML / RELS entry read size: 32 MiB
@@ -668,7 +684,3 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Expanding or collapsing About and the license notices with Enter or Space keeps Help open. Clicking outside the dialog still closes it.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
-
-## v1.3.2 — Interaction requirements
-
-The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.

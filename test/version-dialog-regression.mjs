@@ -56,7 +56,8 @@ function setup() {
   vm.runInContext(stateLine.replace('const state=', 'state='), context);
   Object.assign(context.state, { project: { id: 'p' }, history: [commits.b, commits.a] });
   vm.runInContext(source.split('\n').filter(x => /^(?:async )?function (?:invalidateVersionDialog|closeVersionDialog|versionDialogIsCurrent|invalidateVersionContext)\(/.test(x)).join('\n'), context);
-  vm.runInContext(['openProject', 'switchBranch', 'loadStoredCommit', 'startNewProject', 'openVersionDialog', 'saveVersionLabel', 'downloadCommitPptx', 'requestRevert', 'loadFile'].map(fn).join('\n'), context);
+  vm.runInContext(['openProject', 'switchBranch', 'loadStoredCommit', 'startNewProject', 'openVersionDialog', 'saveVersionLabel', 'downloadCommitPptx', 'requestRevert'].map(fn).join('\n'), context);
+  vm.runInContext(source.slice(source.indexOf('const PPTX_INPUT_MAX_BYTES'), source.indexOf('function renderProject(')), context);
   vm.runInContext(source.split('\n').find(x => x.startsWith("const versionDialog=$('#versionDialog')")), context);
   return { c: context, $, commits, blobs, writes, saves, toasts, renders, errors };
 }

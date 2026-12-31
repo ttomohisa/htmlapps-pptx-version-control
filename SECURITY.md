@@ -31,7 +31,7 @@ A generated HTML file is executable code. Distribute it through a trusted channe
 
 PPTX Version Control does not use WebRTC. The reusable WebRTC component in `components/` is documentation and source material for other applications, not a network path in this app.
 
-PPTX and `.pptxvc` files are handled in the browser. PPTX parsing limits ZIP entry counts, expansion sizes and unsafe paths; backup import checks referenced object sizes, hashes and structural relationships before persistence. Visual rendering blocks linked external media while allowing embedded media. These checks reduce risk but cannot prove that every PowerPoint extension behaves safely or renders faithfully.
+PPTX and `.pptxvc` files are handled in the browser. New PPTX selections and drops are limited to 600 MiB before the app reads the file into memory. Existing local versions remain accessible. PPTX parsing limits ZIP entry counts, expansion sizes and unsafe paths; backup import checks referenced object sizes, hashes and structural relationships before persistence. Visual rendering blocks linked external media while allowing embedded media. These checks reduce risk but cannot prove that every PowerPoint extension behaves safely or renders faithfully.
 
 History is saved in the current browser’s IndexedDB. If file storage fails, the app can store the same bytes in the same database. This keeps private sessions temporary. Closing a private tab, clearing site data or a browser storage eviction can erase history. Export important projects as `.pptxvc` files.
 

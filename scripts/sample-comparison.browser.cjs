@@ -21,6 +21,62 @@ async function repositoryKeys(page) {
   });
 }
 
+async function checkSplit(page) {
+  const stage = page.locator('#visualLayered');
+  const handle = page.getByRole('slider', {name: /^(Split position|分割位置)$/});
+  await page.locator('[data-visual-mode="split"]').click();
+  await page.locator('#visualLayerTo[data-visual-state="ready"]').waitFor();
+  // Tabbing from the last marker must reach the divider.
+  await stage.locator('.visual-marker').last().focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await handle.evaluate(el => el === document.activeElement));
+  await stage.evaluate(el => el.scrollIntoView({block:'center'}));
+  assert.equal(await handle.getAttribute('aria-label'), await page.locator('html').getAttribute('lang') === 'ja' ? '分割位置' : 'Split position');
+  assert.match(await page.locator('#visualLayerFromLabel').textContent(), /v1/);
+  assert.match(await page.locator('#visualLayerToLabel').textContent(), /v2/);
+  // Hit-test the actual clipped layers, independent of CSS syntax or paint order.
+  const sides = () => stage.evaluate(async el => {
+    // Let the compositor apply the changed clip before hit-testing.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = el.getBoundingClientRect();
+    return [.2,.8].map(position => {
+      const layer = document.elementsFromPoint(rect.x + position * rect.width, rect.y + rect.height / 2)
+        .find(node => node.classList.contains('visual-layer'));
+      return layer?.textContent.match(/FY2027:\s*(\d+)/)?.[1];
+    });
+  });
+  const size = () => stage.locator('.visual-layer > :first-child').evaluateAll(nodes =>
+    nodes.map(node => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]));
+  assert.equal(await handle.getAttribute('aria-valuenow'), '50');
+  assert.deepEqual(await sides(), ['145','165']);
+  const dimensions = await size();
+  for (const [key,value] of [['ArrowRight',51],['ArrowLeft',50],['ArrowUp',51],['ArrowDown',50],['PageUp',60],['PageDown',50],['Home',5],['ArrowLeft',5],['End',95],['ArrowRight',95]]) {
+    await page.keyboard.press(key);
+    assert.equal(await handle.getAttribute('aria-valuenow'), String(value));
+    assert.equal(await handle.getAttribute('aria-valuetext'), value + '%');
+    if (value === 5) assert.deepEqual(await sides(), ['165','165']);
+    if (value === 95) assert.deepEqual(await sides(), ['145','145']);
+    if (value === 5 || value === 95) {
+      const markers = stage.locator('.visual-marker:not([inert])');
+      const visible = value === 5 ? 'to' : 'from';
+      assert.deepEqual(await markers.evaluateAll(nodes => nodes.map(node => node.dataset.side)), [visible, visible]);
+    }
+  }
+  const grip = await handle.boundingBox(), area = await stage.boundingBox();
+  await page.mouse.move(grip.x + grip.width/2, grip.y + grip.height/2);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width/2, area.y + area.height/2, {steps:6});
+  await page.mouse.up();
+  assert.ok(Math.abs(Number(await handle.getAttribute('aria-valuenow')) - 50) < 1);
+  assert.deepEqual(await sides(), ['145','165']);
+  assert.deepEqual(await size(), dimensions, 'moving the divider must not resize either slide');
+  await page.locator('[data-visual-mode="overlay"]').click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.visual-layer')].every(el => getComputedStyle(el).clipPath === 'none'));
+  assert.equal(await handle.count(), 0);
+  await page.locator('[data-visual-mode="side"]').click();
+  await page.locator('#visualSideGrid').waitFor();
+}
+
 async function main() {
   const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   try {
@@ -30,6 +86,7 @@ async function main() {
         const page = await context.newPage();
         const errors = [], requests = [];
         page.on('pageerror', error => errors.push(error.message));
+        page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
         page.on('request', request => { if (/^https?:/i.test(request.url())) requests.push(request.url()); });
         await page.goto(pathToFileURL(path.resolve(process.argv[2] || 'dist/index.html')).href);
         const open = page.locator('#openSampleButton');
@@ -44,6 +101,15 @@ async function main() {
           assert.match(await selected.textContent(), /Revenue/);
           assert.match(await page.locator('#visualFromHost').textContent(), /FY2027:\s*145/);
           assert.match(await page.locator('#visualToHost').textContent(), /FY2027:\s*165/);
+          for (const side of ['From','To']) {
+            const markers = page.locator('#visual' + side + 'Markers .visual-marker');
+            assert.equal(await markers.count(), 2, 'text and number changes on an inherited placeholder');
+            const box = await markers.first().evaluate(el => [parseFloat(el.style.left), parseFloat(el.style.width)]);
+            assert.deepEqual(box, [5,90], 'placeholder follows the slide master');
+          }
+          const number = page.locator('#visualToMarkers [data-category="number"]');
+          await number.press('Enter');
+          assert.equal(await page.locator('.visual-change-card[data-focused="true"]').getAttribute('data-marker-id'), await number.getAttribute('data-marker-id'));
           assert.equal(await page.locator('#saveVersionButton').isVisible(), false);
           assert.equal(await page.locator('#mobileActions').isVisible(), false);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
@@ -53,6 +119,7 @@ async function main() {
           const titleBox = await page.locator('#reviewDelta').boundingBox();
           const frameBox = await page.locator('#visualFromFrame').boundingBox();
           assert.ok(titleBox.y >= 0 && frameBox.y + 80 < 700, 'delta and slide are in the initial viewport');
+          if (visit === 0) await checkSplit(page);
           if (width <= 760) await page.locator('#reviewFilters > summary').click();
           await page.locator('#reportOpenButton').click();
           await page.locator('#reportDialog').waitFor();

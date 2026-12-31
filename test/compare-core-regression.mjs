@@ -19,7 +19,7 @@ const context = {
   commitDisplayName: commit => commit?.label || commit?.message || '',
   repoGet: async () => null,
   treeForCommit: async commit => ({ package: { filename: commit?.sourceFileName || '' }, sourceSha256: commit?.sourceSha256 || '', semantic: { fingerprint: commit?.fingerprint || '' } }),
-  packageForCommit: async commit => ({ tree: { package: { filename: commit?.sourceFileName || '' }, sourceSha256: commit?.sourceSha256 || '' }, obj: { data: new Blob(['pptx']) } }),
+  readCommitPackage: async commit => ({ tree: { package: { filename: commit.sourceFileName } }, buffer: new ArrayBuffer(8) }),
   semanticForCommit: async () => ({ schemaVersion: 1, slides: [] }),
   semanticSnapshot: value => value,
   stableStringify: value => JSON.stringify(value),
@@ -69,6 +69,14 @@ if (!shiftedInsertion.rows.some(row => row.original?.title.includes('Sales Overv
 if (!shiftedInsertion.rows.some(row => row.original?.title.includes('Closing') && row.revised?.title.includes('Closing'))) throw new Error('Closing was not matched across shifted slide ids');
 
 const textResult = run('text and number', snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,200', fingerprint: 'a' })])]), snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,450', fingerprint: 'b' })])]), { text: 1, number: 1 });
+
+const movedAmount = run('moved number',
+  snapshot([slide('s1', 1, [object('o1', {text:'Total 145', x:0, fingerprint:'a'})])]),
+  snapshot([slide('s1', 1, [object('o1', {text:'Total 165', x:50000, fingerprint:'b'})])]),
+  { number: 1, layout: 1 });
+const numberMarker = context.buildComparisonSlidePair(movedAmount.rows[0]).markers.find(marker => marker.category === 'number');
+assert.equal(numberMarker.original.x, 0);
+assert.equal(numberMarker.revised.x, 50000);
 
 const budget = text => snapshot([slide('budget', 1, [object('amount', { text })])]);
 const budgetDiff = run('full-width Japanese budget', budget('予算 １００万円'), budget('予算 １５０万円'), { changedSlides: 1, text: 1, number: 1 });
@@ -120,4 +128,7 @@ if (session.categories.find(x => x.id === 'text')?.count !== 1 || session.catego
 if (!session.slidePairs[0].markers.some(x => x.id.endsWith(':text:1'))) throw new Error('Stable marker ID missing');
 if (context.comparisonRendererCacheKey(from, 's1', 'renderer-v1') !== 'renderer-v1|working:a|s1') throw new Error('Renderer cache key is not stable');
 if ((await context.packageForComparisonInput(from)).kind !== 'working') throw new Error('Working package resolver failed');
+const stored = await context.packageForComparisonInput({kind:'commit', _commit:{id:'c', sourceFileName:'saved.pptx'}});
+assert.equal(stored.filename, 'saved.pptx');
+assert.ok(stored.buffer instanceof ArrayBuffer);
 console.log(`ok: Compare Core session ${session.id.slice(0, 12)}`);

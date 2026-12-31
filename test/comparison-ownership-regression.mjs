@@ -61,6 +61,7 @@ function setup() {
   for(const name of ['beginComparisonRequest','comparisonRequestIsCurrent','finishComparisonRequest','showHistoryCompareLatest']) {
     if(lines.some(x=>x.startsWith(`function ${name}(`)||x.startsWith(`async function ${name}(`))) names.push(name);
   }
+  vm.runInContext(lines.find(line=>line.startsWith('const PPTX_INPUT_MAX_BYTES')),c);
   vm.runInContext(names.map(fn).join('\n'),c);
   Object.assign(c.state,{project:{id:'p'},history:[commits.c,commits.b,commits.a],currentBranchRef:'refs/heads/main',
     compareFromBranchRef:'refs/heads/main',compareToBranchRef:'refs/heads/main',file:{name:'working.pptx'},model:{filename:'working.pptx',sourceSha256:'working-sha',fingerprint:'working-fp'}});
@@ -144,6 +145,32 @@ test('invalid and empty file selection preserve a current comparison request',as
   c.buildComparisonSession=async(...args)=>{await gate.promise;return build(...args);};
   const run=c.showCompareDiff('a','c');await tick();await c.loadFile(undefined);await c.loadFile({name:'invalid.txt'});gate.resolve();await run;
   assert.equal(c.state.compareSession.from.commitId,'a');
+});
+test('PPTX size is checked before reading or replacing the working file',async()=>{
+  const {c,toasts}=setup(),limit=600*1024*1024;
+  const {file,model,comparisonContext}=c.state;
+  const read=[];
+  c.fileSizeMessage=(key,size,max)=>[key,size,max];
+  const parse=c.parsePresentation;
+  c.parsePresentation=async input=>{read.push(input.name);return parse(input)};
+  const large={name:'large.pptx',size:limit+1};
+  assert.equal(await c.loadFile(large),false);
+  assert.deepEqual(toasts.at(-1).message,['pptxSizeError',limit+1,limit]);
+  assert.equal(c.state.file,file);
+  assert.equal(c.state.model,model);
+  assert.equal(c.state.comparisonContext,comparisonContext);
+  assert.deepEqual(read,[]);
+  assert.equal(await c.loadFile({name:'limit.pptx',size:limit}),true);
+  assert.equal(await c.loadFile(large,{project:c.state.project}),true,'previously saved versions remain readable');
+  assert.deepEqual(read,['limit.pptx','large.pptx']);
+});
+test('a verified merge preview opens without reading the file a second time',async()=>{
+  const {c}=setup(),model={sourceSha256:'merged',fingerprint:'ready',_zip:{}};
+  c.parsePresentation=()=>assert.fail('unnecessary second parse');
+  assert.equal(await c.loadFile({name:'merged.pptx'},{project:c.state.project,preparedModel:model}),true);
+  assert.equal(c.state.model,model);
+  assert.equal(c.state.zip,model._zip);
+  assert.equal(c.state.busy,false);
 });
 test('identical custom pair is rejected without work',async()=>{
   const {c,toasts}=setup();let builds=0;c.buildComparisonSession=async()=>{builds++;};await c.showCompareDiff('a','a');

@@ -86,10 +86,10 @@ The **Compare** tab keeps Semantic Diff as the source of truth and adds rendered
 
 - **Side by side** — Shows both versions at the same slide geometry. On narrow screens the two slides stack vertically.
 - **Overlay** — Places both versions on the same stage and lets you choose which version is on top.
-- **Split** — Clips the revised side with an on-slide draggable boundary without resizing either slide.
+- **Split** — Shows the original on the left and the revised slide on the right. Drag the divider, or focus it with Tab and use the arrow keys. Home and End move it to 5% and 95%. Neither slide changes size.
 - **Blink** — Alternates the two versions, with a pause/resume control; automatic blinking is not started when reduced motion is requested.
 
-Use category filters or **Changed slides only** to narrow the result list. Visual markers are linked to the Semantic Diff cards, but text changes deliberately mark the whole affected text box instead of guessing an exact changed-word position. Speaker-note changes remain available as a separate comparison area.
+Use category filters or **Changed slides only** to narrow the result list. Visual markers are linked to the Semantic Diff cards, but text changes deliberately mark the whole affected text box instead of guessing an exact changed-word position. This also works when a text box inherits its position from the slide layout or master, as in the revenue sample. Speaker-note changes appear separately.
 
 After dropping an edited PPTX, **Visual Compare** can also compare the current branch HEAD with that unsaved file before you save a new version. This review is read-only and does not create a commit.
 
@@ -120,6 +120,8 @@ Merge planning preserves matched slides and objects and asks you to resolve comp
 Each branch has its own HEAD. When merging another branch into the current branch, the app finds a common BASE and compares BASE / current / incoming states.
 
 Changes on different slides, different objects, or different supported properties can be merged automatically when the app can safely materialize the result. Conflicting edits are sent to the Conflict Resolver instead of being forced into the PPTX.
+
+If the merge is saved but the view cannot refresh, choose **Open** in the notification or reopen the project from Home. The merged version is already in History.
 
 ### Project backup
 
@@ -227,6 +229,7 @@ Local project history is stored in IndexedDB on the device. Deleting browser sit
 - Historical versions open read-only. Create a branch from an older version when you want to continue editing from that point.
 - Git-friendly export creates normalized files for a normal Git repository. It does not create, clone, push, or sync a Git repository.
 - Local history depends on IndexedDB and can be removed when browser/site data is cleared.
+- Selecting or dropping a PPTX accepts files up to **600 MiB**. An oversized file leaves the open presentation and note intact. This limit does not affect reopening versions already saved in the browser.
 - Large presentations, many embedded media files, or long histories can consume substantial browser memory and local storage.
 - Normal Deflate-compressed PPTX parsing requires browser support for `DecompressionStream('deflate-raw')`; current Chrome and Edge are the primary targets.
 
@@ -258,6 +261,6 @@ Node.js 22 or later is required for development regression checks (not for using
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.3.2
+## Accessibility
 
-The app name stays available as the main heading while you work. The slide list now has a name for assistive technology. The PPTX picker has a separate keyboard-accessible button. The project import control now has an accessible name.
+The app name stays available as the main heading while you work. The slide list and project import control have accessible names. The PPTX picker has a separate keyboard-accessible button.

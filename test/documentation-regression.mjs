@@ -31,6 +31,7 @@ test('user instructions match tracked standalone artifact and release workflow',
  }
  const version=JSON.parse(read('app.config.json')).version;
  assert.ok(read('CHANGELOG.md').includes('## '+version+' '),'changelog version differs from app config');
+ assert.equal(read('APP_SPEC.md').match(/^Version: (.+)$/m)?.[1],version,'spec version differs from app config');
 });
 test('current features are described in both README languages',()=>{
  const ja=read('README.ja.md'),en=read('README.md');

@@ -31,6 +31,54 @@ async function save(page) {
     document.querySelector('#statusChip').dataset.tone === 'error');
 }
 
+async function checkSavedMergeRecovery(page) {
+  await page.locator('#newProjectButton').click();
+  await page.locator('#projectImportInput').setInputFiles('test/fixtures/merge-lineage.pptxvc');
+  await page.locator('#projectState').waitFor();
+  // Relationship parts in this fixture begin with a UTF-8 BOM. WebKit must
+  // render the slide itself, even when the semantic text is already available.
+  await page.locator('#previewTab').click();
+  await page.waitForFunction(() => document.querySelector('#previewHost').textContent.includes('Release target: 12 items'));
+  await page.locator('#mergeTab').click();
+  await page.locator('#analyzeMergeButton').click();
+  await page.locator('#openConflictResolverButton').click();
+  // This fixture has both a semantic conflict and a slide relationship conflict.
+  await page.locator('#useTheirsButton').click();
+  await page.locator('#resolverContinueButton').click();
+  await page.locator('#resolverNote').waitFor();
+  await page.locator('#useTheirsButton').click();
+  await page.locator('#resolverContinueButton').click();
+  await page.locator('#resolverReady').waitFor();
+  await page.evaluate(() => {
+    // Fail the first branch read after the merge transaction commits.
+    const put = IDBObjectStore.prototype.put, get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.put = function (record, ...args) {
+      if (this.name === 'commits' && record.parents.length === 2) {
+        IDBObjectStore.prototype.put = put;
+        this.transaction.addEventListener('complete', () => {
+          IDBObjectStore.prototype.get = function (...keys) {
+            if (this.name !== 'refs') return get.apply(this, keys);
+            IDBObjectStore.prototype.get = get;
+            throw new DOMException('Test failure after commit', 'AbortError');
+          };
+        }, { capture: true, once: true });
+      }
+      return put.call(this, record, ...args);
+    };
+  });
+  await page.locator('#resolverContinueButton').click();
+  await page.locator('#emptyState').waitFor();
+  assert.match(await page.locator('#appToastMessage').textContent(), /Merge saved/);
+  await page.locator('#appToastAction').click();
+  await page.locator('#historyList .history-row').nth(2).waitFor();
+  if (!await page.locator('#exportProjectButton').isVisible()) await page.locator('#projectTools > summary').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#exportProjectButton').click()]);
+  const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  const merges = backup.commits.filter(commit => commit.parents.length === 2);
+  assert.equal(merges.length, 1);
+  assert.equal(merges[0].id, backup.refs.find(ref => ref.name === 'refs/heads/main').commitId);
+}
+
 async function check(engine, inject) {
   const browser = await engine.launch();
   try {
@@ -138,6 +186,7 @@ async function check(engine, inject) {
     await page.locator('#projectState').waitFor();
     await page.locator('#historyList .history-row').waitFor();
     assert.deepEqual((await inspect(page)).counts, [2, 2, 4, 3]);
+    if (!inject) await checkSavedMergeRecovery(page);
     assert.deepEqual(errors, []);
     console.log('PASS', engine.name(), inject ? 'rollback and retry' : 'native', saved.types, 'reload, export and restore');
   } finally { await browser.close(); }
