@@ -1239,7 +1239,21 @@ function renderHistory({refreshCompare=true}={}){const root=$('#historyList');if
 function renderCompareControls(){const root=$('#compareControls'),from=$('#compareFromSelect'),to=$('#compareToSelect');if(!root||!from||!to)return;root.hidden=state.history.length<2;if(root.hidden)return;const ids=new Set(state.history.map(c=>c.id));let fromId=ids.has(state.compareFromId)?state.compareFromId:(state.history[1]?.id||state.history[0]?.id||''),toId=ids.has(state.compareToId)?state.compareToId:(state.history[0]?.id||'');from.textContent='';to.textContent='';state.history.forEach((c,i)=>{const label=`v${state.history.length-i} · ${commitDisplayName(c)}`;const a=document.createElement('option');a.value=c.id;a.textContent=label;const b=a.cloneNode(true);from.append(a);to.append(b)});from.value=fromId;to.value=toId;state.compareFromId=from.value;state.compareToId=to.value}
 function renderCheckoutBanner(){const banner=$('#checkoutBanner');if(!banner)return;const commit=state.history.find(c=>c.id===state.checkoutCommitId);banner.hidden=!commit;if(!commit)return;$('#checkoutBannerMeta').textContent=`v${versionNumberForCommit(commit.id)} · ${commitDisplayName(commit)} · ${formatDate(commit.createdAt)}`}
 async function treeForCommit(commit){if(!commit)throw new Error('Commit not found');return getJsonObject(commit.tree)}
-async function packageForCommit(commit){const tree=await treeForCommit(commit),obj=await repoGet('objects',tree.package?.object);if(!obj?.data)throw new Error('PPTX object missing');return{tree,obj}}
+// Use the original bytes for both ZIP validation and rendering. In particular,
+// don't wrap stored bytes in a Blob and then start another asynchronous read.
+async function readCommitPackage(commit){
+  const tree=await treeForCommit(commit);
+  const obj=await repoRequest('objects','readonly',store=>store.get(tree.package.object));
+  if(!obj?.data)throw new Error('Missing PPTX object');
+  const buffer=obj.data instanceof ArrayBuffer?obj.data:await obj.data.arrayBuffer();
+  return{tree,obj,buffer,zip:readZipDirectory(buffer)};
+}
+async function packageForCommit(commit){
+  const pkg=await readCommitPackage(commit);
+  // Downloads and merges also need the original file as a typed Blob.
+  pkg.obj.data=objectBlob(pkg.obj.data,pkg.obj.mime);
+  return pkg;
+}
 function saveBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function downloadCommitPptx(commitId){try{const commit=await repoGet('commits',commitId);if(!commit)throw new Error('Commit not found');const {tree,obj}=await packageForCommit(commit),n=versionNumberForCommit(commitId),base=safeBase(tree.package?.filename||commit.sourceFileName);saveBlob(obj.data,`${base}-v${n}.pptx`);AppToast.show({message:t('versionExported'),tone:'success'})}catch(e){console.error(e);AppToast.show({message:t('projectOpenFailed'),tone:'error'})}}
 async function loadStoredCommit(commitId,{checkout=true,toast=true,openHistory=true,skipDiscardCheck=false}={}){if(!commitId||state.busy)return;if(!skipDiscardCheck){const discard=confirmDiscardWorkingChanges();if(discard!==true&&!await discard)return}if(state.busy)return;invalidateVersionContext();state.busy=true;showState('processing');setStatus(t('openingProject'));updateProgress(25,t('openingProject'),t('processingDetail'));try{const commit=await repoGet('commits',commitId);if(!commit)throw new Error('Commit not found');const {tree,obj}=await packageForCommit(commit);const file=new File([obj.data],tree.package?.filename||commit.sourceFileName,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation',lastModified:Date.now()}),isPast=checkout&&commitId!==state.history[0]?.id;state.busy=false;await loadFile(file,{project:state.project,openHistory,checkoutCommitId:isPast?commitId:''});if(!state.model)throw new Error('Could not load version');renderCheckoutBanner();renderRepositoryPanel();renderHistory();if(isPast)setStatus(t('viewingPastVersion'),'success');if(toast)AppToast.show({message:isPast?t('versionOpened'):state.project?.name||t('statusLoaded'),tone:'success'})}catch(e){console.error(e);state.busy=false;showState(state.model?'project':'empty');AppToast.show({message:t('projectOpenFailed'),tone:'error'})}}
@@ -1408,7 +1422,22 @@ function comparisonInputFromWorking({model=state.model,file=state.file,label=''}
 function comparisonInputCacheKey(input){if(!input)return'empty';return input.cacheKey||`${input.kind||'unknown'}:${input.commitId||input.sourceSha256||input.id||''}:${input.semanticFingerprint||''}`}
 function comparisonRendererCacheKey(input,slideStableId,rendererVersion='visual-v1'){return`${rendererVersion}|${comparisonInputCacheKey(input)}|${slideStableId||'slide'}`}
 async function semanticForComparisonInput(input){if(!input||input.kind==='empty')return{schemaVersion:1,slides:[]};if(input.kind==='working')return semanticSnapshot(input._model||state.model);if(input.kind==='commit')return semanticForCommit(input._commit||await repoGet('commits',input.commitId));throw new Error(`Unsupported comparison input: ${input.kind}`)}
-async function packageForComparisonInput(input){if(!input||input.kind==='empty')return null;if(input.kind==='working'){const file=input._file||state.file;if(!file)throw new Error('Working PPTX missing');return{kind:'working',filename:input.filename||file.name,blob:file,sourceSha256:input.sourceSha256||''}}if(input.kind==='commit'){const commit=input._commit||await repoGet('commits',input.commitId);if(!commit)throw new Error('Commit not found');const {tree,obj}=await packageForCommit(commit);return{kind:'commit',filename:tree.package?.filename||commit.sourceFileName||'',blob:obj.data,sourceSha256:commit.sourceSha256||tree.sourceSha256||'',commitId:commit.id}}throw new Error(`Unsupported comparison input: ${input.kind}`)}
+async function packageForComparisonInput(input){
+  if(!input||input.kind==='empty')return null;
+  if(input.kind==='working'){
+    const file=input._file||state.file;
+    if(!file)throw new Error('Working PPTX missing');
+    return{kind:'working',filename:input.filename||file.name,blob:file,sourceSha256:input.sourceSha256||''};
+  }
+  if(input.kind==='commit'){
+    const commit=input._commit||await repoGet('commits',input.commitId);
+    if(!commit)throw new Error('Commit not found');
+    const {tree,buffer}=await readCommitPackage(commit);
+    return{kind:'commit',filename:tree.package?.filename||commit.sourceFileName||'',buffer,
+      sourceSha256:commit.sourceSha256||tree.sourceSha256||'',commitId:commit.id};
+  }
+  throw new Error(`Unsupported comparison input: ${input.kind}`);
+}
 function comparisonPairKey(row,index=0){const left=row.original?.stableId||`old-${row.original?.index||index+1}`,right=row.revised?.stableId||`new-${row.revised?.index||index+1}`;return`${left}--${right}`.replace(/[^A-Za-z0-9_.-]+/g,'-').slice(0,180)}
 function comparisonChangeObjects(category,change){if(category==='text'||category==='number')return{original:change.originalObject||null,revised:change.revisedObject||null};if(['object','image','layout','formatting'].includes(category))return{original:change.original||null,revised:change.revised||null};return{original:null,revised:null}}
 function comparisonMarkerGeometry(category,change){const refs=comparisonChangeObjects(category,change);return{original:refs.original?.geometry||null,revised:refs.revised?.geometry||null,originalStableId:refs.original?.stableId||'',revisedStableId:refs.revised?.stableId||''}}
@@ -1448,8 +1477,8 @@ async function prepareRendererInput(input){
   const key=comparisonRendererCacheKey(input,'presentation',RENDERER_FOUNDATION_VERSION),cached=state.rendererPresentationCache.get(key);
   if(cached&&!cached.disposed){cached.lastUsed=Date.now();return cached}
   const [module,pkg]=await Promise.all([loadRendererModule(),packageForComparisonInput(input)]);
-  if(!module||!pkg?.blob)return null;
-  const buffer=await pkg.blob.arrayBuffer();
+  if(!module||!pkg)return null;
+  const buffer=pkg.buffer||await pkg.blob.arrayBuffer();
   try{
     const files=await module.parseZip(buffer,module.RECOMMENDED_ZIP_LIMITS);
     stripRendererXmlBom(files);
@@ -1543,7 +1572,6 @@ theirsMatch.adds.forEach((th,j)=>{if(usedTheirsAdd.has(j))return;const key=linea
 const finalKeys=new Set([...mergedByKey.keys()]),oursOrder=(ours?.slides||[]).map(s=>oursKeyBySlide.get(s)).filter(Boolean).filter(k=>finalKeys.has(k)),theirsOrder=(theirs?.slides||[]).map(s=>theirsKeyBySlide.get(s)).filter(Boolean).filter(k=>finalKeys.has(k)),baseFinal=baseKeys.filter(k=>finalKeys.has(k)),oursBase=oursOrder.filter(k=>baseKeys.includes(k)),theirsBase=theirsOrder.filter(k=>baseKeys.includes(k));let order;if(arrayEqual(oursBase,theirsBase))order=oursOrder.slice();else if(arrayEqual(oursBase,baseFinal))order=theirsOrder.slice();else if(arrayEqual(theirsBase,baseFinal))order=oursOrder.slice();else{conflicts.push({kind:'order',path:'slides/order',base:baseFinal,ours:oursBase,theirs:theirsBase});order=oursOrder.slice()}insertMissingByOrder(order,theirsOrder,finalKeys);insertMissingByOrder(order,oursOrder,finalKeys);for(const k of finalKeys)if(!order.includes(k))order.push(k);const mergedSlides=order.map((k,index)=>{const s=deepCloneJson(mergedByKey.get(k));s.index=index+1;return s}),sizeMerge=mergeScalar(base?.slideSize||null,ours?.slideSize||null,theirs?.slideSize||null,'presentation/slideSize',conflicts),merged={schemaVersion:1,slideSize:sizeMerge.value,slides:mergedSlides,slideCount:mergedSlides.length,objectCount:mergedSlides.reduce((n,s)=>n+(s.objects?.length||0),0),notesCount:mergedSlides.filter(s=>s.notesText).length,mediaCount:Math.max(ours?.mediaCount||0,theirs?.mediaCount||0)};summary.conflicts=conflicts.length;return{merged,slidePlans,order,conflicts,summary,slideSizeSource:sizeMerge.source}}
 async function commitAncestorDistances(startId){const out=new Map(),queue=startId?[[startId,0]]:[];while(queue.length){const[id,d]=queue.shift();if(!id||out.has(id))continue;out.set(id,d);const c=await repoGet('commits',id);for(const p of c?.parents||[])queue.push([p,d+1])}return out}
 async function findMergeBase(oursId,theirsId){const [a,b]=await Promise.all([commitAncestorDistances(oursId),commitAncestorDistances(theirsId)]);let best='',score=Infinity,bestMax=Infinity;for(const[id,da]of a){if(!b.has(id))continue;const db=b.get(id),sum=da+db,mx=Math.max(da,db);if(sum<score||(sum===score&&mx<bestMax)){best=id;score=sum;bestMax=mx}}return best}
-async function packageForCommit(commit){if(!commit)throw new Error('Missing commit');const tree=await getJsonObject(commit.tree),obj=await repoGet('objects',tree.package.object);if(!obj?.data)throw new Error('Missing PPTX object');const buffer=await obj.data.arrayBuffer();return{tree,obj,buffer,zip:readZipDirectory(buffer)}}
 function crc32Bytes(bytes){let table=crc32Bytes.table;if(!table){table=new Uint32Array(256);for(let i=0;i<256;i++){let x=i;for(let k=0;k<8;k++)x=(x>>>1)^((x&1)?0xedb88320:0);table[i]=x>>>0}crc32Bytes.table=table}let c=0xffffffff;for(let i=0;i<bytes.length;i++)c=(c>>>8)^table[(c^bytes[i])&255];return(c^0xffffffff)>>>0}
 function dosNow(){const d=new Date(),year=Math.max(1980,d.getFullYear()),date=((year-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);return{date,time}}
 function buildZipWithChanges(baseZip,changes){const chunks=[],central=[],records=[];let offset=0;const add=c=>{chunks.push(c);offset+=c.length},names=new Set();for(const e of baseZip.entries){names.add(e.name);const changed=changes.get(e.name);if(changed){const data=changed instanceof Uint8Array?changed:new Uint8Array(changed),nameBytes=e.nameBytes,extra=new Uint8Array(0),crc=crc32Bytes(data),h=[];push32(h,0x04034b50);push16(h,20);push16(h,e.flags&0x0800);push16(h,0);push16(h,e.modTime);push16(h,e.modDate);push32(h,crc);push32(h,data.length);push32(h,data.length);push16(h,nameBytes.length);push16(h,0);const localOffset=offset;add(Uint8Array.from(h));add(nameBytes);add(data);records.push({name:e.name,nameBytes,extra:new Uint8Array(0),comment:e.comment||new Uint8Array(0),madeBy:e.madeBy||20,versionNeeded:20,flags:e.flags&0x0800,method:0,modTime:e.modTime,modDate:e.modDate,crc32:crc,compressedSize:data.length,uncompressedSize:data.length,internalAttr:e.internalAttr||0,externalAttr:e.externalAttr||0,localOffset})}else{const{compressed,localExtra}=localPayload(baseZip,e),flags=e.flags&~0x0008,h=[];push32(h,0x04034b50);push16(h,e.versionNeeded||20);push16(h,flags);push16(h,e.method);push16(h,e.modTime);push16(h,e.modDate);push32(h,e.crc32);push32(h,e.compressedSize);push32(h,e.uncompressedSize);push16(h,e.nameBytes.length);push16(h,localExtra.length);const localOffset=offset;add(Uint8Array.from(h));add(e.nameBytes);add(localExtra);add(compressed);records.push({...e,flags,localOffset,extra:e.centralExtra})}}

@@ -10,7 +10,7 @@ Version: 1.3.3
 - Show markers for text and number changes in the sample and in presentations that inherit placeholder positions. When a shape lacks explicit geometry, use the corresponding rendered placeholder on that side only. Do not change semantic fingerprints, saved snapshots or merge decisions.
 - Accept a leading UTF-8 byte order mark in the XML parts passed to the preview and comparison renderer. Keep the original PPTX and binary assets unchanged.
 - Report a merge as saved once its IndexedDB transaction completes. Reuse the verified preview. If the workspace cannot refresh, direct the user to reopen the project without offering to repeat the saved merge. An aborted write remains retryable. Wait for transaction completion on project index reads as well.
-- Decode history metadata stored as bytes directly, without creating a temporary Blob that WebKit may stop reading during a page reload. Keep existing Blob records readable.
+- Decode stored metadata directly and reuse the same saved PPTX bytes for ZIP validation and rendering. Avoid temporary Blob reads that WebKit may cancel during reload. Keep existing Blob records readable.
 - Check the on-disk size of newly selected or dropped PPTX files before reading bytes or replacing the working file. Accept up to and including 600 MiB. Keep existing local history accessible. The separate 600 MiB limit for encoded project backups still applies.
 
 ## v1.3.2 — Interaction requirements

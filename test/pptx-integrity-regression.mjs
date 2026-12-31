@@ -270,6 +270,42 @@ test('history metadata loads from stored bytes or Blobs without a temporary Blob
   await assert.rejects(c.getJsonObject('invalid'), {name:'SyntaxError'});
 });
 
+test('saved comparison reuses the validated PPTX buffer for both storage formats', async () => {
+  for (const storedAsBytes of [true, false]) {
+    const buffer = new Uint8Array([80,75,3,4]).buffer;
+    const reads = [], checked = [], rendered = [];
+    const blob = new Blob([buffer], {type:'application/test'});
+    blob.arrayBuffer = async () => { reads.push('read'); return buffer; };
+    const c = vm.createContext({
+      ArrayBuffer, Blob, Uint8Array, state:{rendererPresentationCache:new Map()},
+      treeForCommit:async () => ({package:{object:'source',filename:'deck.pptx'}}),
+      repoRequest:async (store,mode,action) => action(new Map([['source',{data:storedAsBytes?buffer:blob,mime:blob.type}]])),
+      readZipDirectory:bytes => { checked.push(bytes); return {}; },
+      RENDERER_FOUNDATION_VERSION:'test', comparisonRendererCacheKey:()=>'test', comparisonInputCacheKey:()=>'c',
+      loadRendererModule:async () => ({
+        parseZip:async bytes => { rendered.push(bytes); return {}; },
+        buildPresentation:() => ({slides:[]})
+      }),
+      trimRendererPresentationCache:()=>{}
+    });
+    vm.runInContext([
+      getLine('function objectBlob('),
+      between('async function readCommitPackage(', 'function saveBlob('),
+      between('async function packageForComparisonInput(', 'function comparisonPairKey('),
+      between('function stripRendererXmlBom(', 'async function prepareRendererSession(')
+    ].join('\n'), c);
+    const commit = {id:'c'};
+    await c.prepareRendererInput({kind:'commit',_commit:commit});
+    assert.deepEqual(reads, storedAsBytes?[]:['read']);
+    assert.equal(checked[0],buffer);
+    assert.equal(rendered[0],buffer);
+    const download = await c.packageForCommit(commit);
+    assert.ok(download.obj.data instanceof Blob);
+    assert.equal(download.obj.data.type,blob.type);
+    assert.deepEqual(new Uint8Array(await download.obj.data.arrayBuffer()),new Uint8Array(buffer));
+  }
+});
+
 test('materializer uses safe single-run text transfer for independently edited text and styles', () => {
   assert.match(getLine('function mergeSingleRunText('), /ta\[0\]\.textContent=tb\[0\]\.textContent/);
   const materializer = between('async function materializeMixedSlide(', 'async function ensureContentTypes(');

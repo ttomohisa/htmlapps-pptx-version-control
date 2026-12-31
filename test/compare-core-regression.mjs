@@ -19,7 +19,7 @@ const context = {
   commitDisplayName: commit => commit?.label || commit?.message || '',
   repoGet: async () => null,
   treeForCommit: async commit => ({ package: { filename: commit?.sourceFileName || '' }, sourceSha256: commit?.sourceSha256 || '', semantic: { fingerprint: commit?.fingerprint || '' } }),
-  packageForCommit: async commit => ({ tree: { package: { filename: commit?.sourceFileName || '' }, sourceSha256: commit?.sourceSha256 || '' }, obj: { data: new Blob(['pptx']) } }),
+  readCommitPackage: async commit => ({ tree: { package: { filename: commit.sourceFileName } }, buffer: new ArrayBuffer(8) }),
   semanticForCommit: async () => ({ schemaVersion: 1, slides: [] }),
   semanticSnapshot: value => value,
   stableStringify: value => JSON.stringify(value),
@@ -128,4 +128,7 @@ if (session.categories.find(x => x.id === 'text')?.count !== 1 || session.catego
 if (!session.slidePairs[0].markers.some(x => x.id.endsWith(':text:1'))) throw new Error('Stable marker ID missing');
 if (context.comparisonRendererCacheKey(from, 's1', 'renderer-v1') !== 'renderer-v1|working:a|s1') throw new Error('Renderer cache key is not stable');
 if ((await context.packageForComparisonInput(from)).kind !== 'working') throw new Error('Working package resolver failed');
+const stored = await context.packageForComparisonInput({kind:'commit', _commit:{id:'c', sourceFileName:'saved.pptx'}});
+assert.equal(stored.filename, 'saved.pptx');
+assert.ok(stored.buffer instanceof ArrayBuffer);
 console.log(`ok: Compare Core session ${session.id.slice(0, 12)}`);
