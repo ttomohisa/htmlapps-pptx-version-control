@@ -1,6 +1,14 @@
 # PPTX Version Control — App Specification
 
-Version: 1.3.3
+Version: 1.3.4
+
+## v1.3.4 — Branch history, slide changes and distribution
+
+- Use the branch selected in the writing tab. Check the branch tip before saving, restoring or merging. On a conflicting update, leave the existing history untouched. Backups retain both branches and their ancestors.
+- Read the ordered slide list from the presentation itself. Slide IDs inside PowerPoint sections are references, not extra slides. Match blank and sparse slides only when there is enough evidence; do not pair ambiguous duplicates by guesswork.
+- Compare horizontal/vertical object flips, the sequence of formatted text runs, hidden slides and page dimensions. These differences must remain visible in the comparison and its applicable report.
+- When the branches change different slides, retain each selected slide's original content and relationships. Remove a deleted slide and its exclusive, now-unreferenced material from the newly merged PPTX, without pruning shared parts or changing either parent. Preserve changes to slide-show settings or surface a conflict rather than silently discarding an edit.
+- Validate the same Windows-built artifact on Linux before publication. GitHub Release and enabled Pages use the same verified build. Reject stale revisions, ambiguous Pages API errors, tag mismatches and changed or missing Release assets.
 
 ## v1.3.3 — Visual comparison and save feedback
 
@@ -662,6 +670,9 @@ The app must not send user PPTX data to Browser Kitty or any external server. CS
 ## v1.1.2 matching correction
 
 - Slide IDs are identity evidence, not absolute identity. Insertions or regenerated packages may reuse/shift slide IDs.
+- Only direct presentation slide-list entries determine slide order; section extension lists may refer to the same IDs without introducing extra slides.
+- Blank slides participate in fingerprint matching; ambiguous duplicate matches do not contribute to move detection. A brief rewrite with no overlapping words may use a same-position slide ID and matching shape IDs when deck length and anchor lineage agree.
+- Layout reports both flip axes and deck dimensions; slide visibility and the placement of effective run styles are formatting changes. Adjacent identical styling is coalesced. Earlier histories are compared by rereading the saved original PPTX, without rewriting their data.
 - Matching order is exact semantic fingerprint anchors → guarded slide-ID evidence → weighted similarity.
 - Weighted similarity uses title, body text, object/placeholder profile, embedded-resource hashes, and coarse geometry.
 - Low-confidence matches are not used as move anchors.

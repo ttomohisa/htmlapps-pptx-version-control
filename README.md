@@ -78,6 +78,8 @@ A sample is included at `examples/sample-presentation.pptx`. For the version, UT
 
 ### Visual Compare
 
+PowerPoint sections do not add slides to the comparison. A flip, a change in which words are bold, hiding a slide and resizing a presentation are changes even when the words themselves stay the same.
+
 The comparison shows the selected slide title and, for a single numeric replacement, the old and new values. Use **Filters** to narrow changes and **Slides** to choose a slide.
 
 **Previous change** and **Next change** move only through changed slides matching the active filters. The regular slide arrows still navigate every visible slide.
@@ -103,6 +105,8 @@ Speaker-note changes are off by default. Turn on **Include speaker-note changes*
 
 ### History and restore
 
+Each tab works on its selected branch. If another tab changes that same branch before you save or restore, the app stops instead of overwriting its history. Reopen the project and check the latest version before retrying.
+
 Saving a new version prepares a comparison with its parent without replacing a tab you chose. On phones, the Save button moves to the bottom only when its usual place in the form is outside the view.
 
 History search filters versions within the currently selected branch without changing saved versions or HEAD.
@@ -114,6 +118,8 @@ Opening a historical version is read-only and does not move the current branch H
 To continue editing from an older point without changing the current branch, create a new branch from that saved version.
 
 ### Branches and merge
+
+For example, a flipped arrow on one slide and a revised title on another can both survive the merge. A deleted slide and its unshared notes or media are removed from the new PPTX. The original slides remain in the saved versions. Slide-show settings changed on just one branch are retained; incompatible edits require a choice.
 
 Merge planning preserves matched slides and objects and asks you to resolve competing edits before creating a merge version.
 
@@ -159,12 +165,11 @@ The repository includes a workflow that builds the standalone HTML and deploys `
 
 1. Push the repository to GitHub as `htmlapps-pptx-version-control`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
-4. After a successful deployment, the demo is available at `https://ttomohisa.github.io/htmlapps-pptx-version-control/`.
+3. Merge a pull request to `main` that increases the stable version in `app.config.json`. The demo is published at <https://ttomohisa.github.io/htmlapps-pptx-version-control/>.
 
-Each push to `main` validates the repository, rebuilds the standalone HTML, checks the single-file output, and deploys the generated `dist/` directory when GitHub Pages is enabled.
+The Pages workflow builds once on Windows. Ubuntu verifies that immutable artifact by ID. The workflow publishes the verified HTML, a distribution ZIP and SHA-256 checksums to GitHub Releases first. When Pages is enabled, it verifies the exact published Release by ID and checks the live HTML and manifests against that same artifact. The `vX.Y.Z` tag points to the exact merge. Pages is skipped only if the repository explicitly reports that it is disabled. A settings or API error stops publication.
 
-The **Publish versioned release** workflow also runs on `main`. After validation succeeds, it uses the version in `app.config.json` to create a `vX.Y.Z` tag and GitHub Release, with readable/self-extracting HTML, a distribution ZIP and SHA-256 checksums. An existing release is not recreated; an existing tag pointing to a different commit is never moved. The workflow needs permission to write repository contents. Merge alone does not guarantee publication if the workflow fails.
+Manual runs and documentation-only changes validate without publishing. If a Pages deployment fails, the new valid Release may temporarily be newer than the live Pages app; the workflow reports failure. Retry the original main run while its artifact is available. A newer main revision, conflicting tag, missing original artifact after upload, or different Release bytes stops the workflow. Do not replace an existing Release; use a new version when a replacement build is needed.
 
 > v1.1.2 exposes Visual Compare for saved versions, branch-to-branch review, and HEAD-to-unsaved-PPTX review while keeping all comparison work local and read-only until you explicitly save a version.
 
@@ -217,6 +222,8 @@ Local project history is stored in IndexedDB on the device. Deleting browser sit
 
 ## Limitations
 
+- Sectioned PowerPoint files follow the presentation’s slide order. Blank slides are included; indistinguishable duplicates are not reported as moves.
+- Layout includes horizontal/vertical flips and slide dimensions. Formatting includes slide visibility and character ranges when emphasis shifts within a text box.
 - Formatting reports solid slide background colors. Use Visual Compare to review gradient and picture backgrounds.
 
 - Merges re-parse the generated PPTX and verify that supported text, formatting, slide content and order match the merge plan. This does not prove compatibility with every PowerPoint feature.

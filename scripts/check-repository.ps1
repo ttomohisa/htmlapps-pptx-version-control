@@ -14,11 +14,12 @@ $required = @(
   "dependencies.json",
   "dependencies.lock.json",
   ".github\workflows\dependency-updates.yml",
-  ".github\workflows\release.yml",
-  "scripts\prepare-release.mjs",
-  "scripts\publish-release.sh",
-  "test\release-publish-regression.mjs",
-  "test\release-workflow-regression.mjs",
+  ".github\workflows\deploy-pages.yml",
+  ".github\scripts\release.cjs",
+  "scripts\package-release.py",
+  "scripts\release-intent.cjs",
+  "scripts\release.test.cjs",
+  "scripts\test-package-release.py",
   "components\confirm-dialog.html",
   "components\toast.html",
   "components\popover-menu.html",
@@ -277,12 +278,14 @@ foreach ($test in @(
   "visual-compare-v110-regression.mjs",
   "renderer-foundation-regression.mjs",
   "release-parity-regression.mjs",
-  "release-check-regression.mjs",
-  "release-workflow-regression.mjs"
+  "release-check-regression.mjs"
 )) {
   & node (Join-Path $Root ("test/" + $test))
   if ($LASTEXITCODE -ne 0) { throw "Regression failed: $test" }
 }
+& node --test (Join-Path $Root "scripts/release.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Publication contract regression failed." }
+
 # Inspect the same modal and merge contracts in every shipped representation.
 foreach ($target in @("src/index.template.html", "dist/index.html", "pptx-version-control.html", "dist/index.self-extract.html")) {
   & node (Join-Path $Root "test/dialog-layout-regression.mjs") $target

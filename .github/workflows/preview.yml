@@ -69,6 +69,10 @@ jobs:
         if ($LASTEXITCODE -ne 0) { throw "Standalone slide preview browser regression failed." }
         node scripts/pptx-integrity.browser.cjs
         if ($LASTEXITCODE -ne 0) { throw "PPTX merge browser regression failed." }
+        node scripts/merge-package.browser.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Merged PPTX package regression failed." }
+        node scripts/slide-semantics.browser.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Slide semantics browser regression failed." }
         node scripts/renderer-upgrade.browser.cjs
         if ($LASTEXITCODE -ne 0) { throw "Renderer 1.4 browser regression failed." }
         node scripts/capture-readme.browser.cjs

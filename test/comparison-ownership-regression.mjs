@@ -63,7 +63,7 @@ function setup() {
   }
   vm.runInContext(lines.find(line=>line.startsWith('const PPTX_INPUT_MAX_BYTES')),c);
   vm.runInContext(names.map(fn).join('\n'),c);
-  Object.assign(c.state,{project:{id:'p'},history:[commits.c,commits.b,commits.a],currentBranchRef:'refs/heads/main',
+  Object.assign(c.state,{project:{id:'p'},branches:[{name:'refs/heads/main',commitId:'c'}],history:[commits.c,commits.b,commits.a],currentBranchRef:'refs/heads/main',
     compareFromBranchRef:'refs/heads/main',compareToBranchRef:'refs/heads/main',file:{name:'working.pptx'},model:{filename:'working.pptx',sourceSha256:'working-sha',fingerprint:'working-fp'}});
   $('#compareFromSelect').value='a';$('#compareToSelect').value='c';
   return {c,events,toasts,writes,commits,$,errors};
