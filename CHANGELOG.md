@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4 - 2027-01-03
+
+- Keep saves and restores on the branch selected in each tab; do not overwrite history if that branch changed elsewhere.
+- Open presentations with sections without counting slides twice. Recognize blank and sparsely edited slides, flips, moved text emphasis, hidden slides and page-size changes.
+- Keep independent slide edits and presentation show settings in the actual merged PPTX. Remove parts belonging only to a deleted slide from the new file; earlier versions remain unchanged.
+- Publish Pages and Release from one verified build, with retry-safe artifact handling, validated tags/assets and a Windows-to-Linux check. Refresh browser-test and deployment tools; the offline renderer stays at 1.4.0.
+
 ## 1.3.3 - 2026-12-31
 
 - Match the left and right slides to their labels in Split. Move the divider by dragging or using arrow keys, Home and End.

@@ -68,6 +68,14 @@ if (!shiftedInsertion.rows.some(row => !row.original && row.revised?.title.inclu
 if (!shiftedInsertion.rows.some(row => row.original?.title.includes('Sales Overview') && row.revised?.title.includes('Sales Overview'))) throw new Error('Sales Overview was not matched across shifted slide ids');
 if (!shiftedInsertion.rows.some(row => row.original?.title.includes('Closing') && row.revised?.title.includes('Closing'))) throw new Error('Closing was not matched across shifted slide ids');
 
+// A coincidental ID or a swapped pair of indistinguishable blank slides must not
+// create a move. An insertion before them changes positions, not their content.
+const blankSlide=(id,index)=>({...slide(id,index,[],'','blank'),title:''});
+run('indistinguishable blank divider slides',snapshot([blankSlide('a',1),blankSlide('b',2)]),
+  snapshot([blankSlide('b',1),blankSlide('a',2)]),{changedSlides:0,movedSlides:0});
+run('insert before duplicate dividers',snapshot([blankSlide('a',1),blankSlide('b',2)]),
+  snapshot([slide('intro',1,[object('introTitle',{text:'Introduction'})]),blankSlide('a',2),blankSlide('b',3)]),
+  {addedSlides:1,removedSlides:0,movedSlides:0});
 const textResult = run('text and number', snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,200', fingerprint: 'a' })])]), snapshot([slide('s1', 1, [object('o1', { text: 'Revenue 1,450', fingerprint: 'b' })])]), { text: 1, number: 1 });
 
 const movedAmount = run('moved number',

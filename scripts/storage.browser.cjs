@@ -196,4 +196,5 @@ async function check(engine, inject) {
   await check(webkit, false);
   await check(chromium, false);
   await check(chromium, true);
+  await require('./branch-history.browser.cjs').checkBranchHistory(html);
 })().catch(error => { console.error(error); process.exitCode = 1; });
