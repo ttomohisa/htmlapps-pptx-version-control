@@ -22,12 +22,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout exact main revision
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -55,12 +55,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout exact revision for packaging
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Download validated standalone HTML
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-built-${{ github.sha }}
           path: dist
@@ -92,12 +92,12 @@ jobs:
       contents: write
     steps:
       - name: Checkout exact main revision
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Download verified release assets
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-assets-${{ github.sha }}
           path: release-assets
